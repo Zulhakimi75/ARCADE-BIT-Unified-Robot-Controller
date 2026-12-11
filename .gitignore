@@ -1,0 +1,4 @@
+node_modules/
+built/
+*.hex
+.DS_Store
