@@ -61,6 +61,8 @@ Repeat until **A = left wheels forward** and **B = right wheels forward**.
 3. **Extensions** → paste `https://github.com/CytronTechnologies/pxt-arcadebit` → add the Cytron ARCADE:BIT extension.
 4. Click **JavaScript**, delete all the code, and paste the whole of **`src/pair1/controller1_arcadebit.ts`**.
 5. Check the simulator: you should see the UI with **NO LINK** in red. Press the arrow keys and the D-pad mirror lights up.
+
+   ![Controller UI with no robot connected](images/controller1-ui-no-link.png)
 6. Plug micro:bit **C1** in by USB → **Download** → choose the **micro:bit V2 / ARCADE:BIT** hardware.
    - If it isn't listed: settings → enable **Experimental Hardware** → download again.
 7. Copy the `.hex` file to the `MICROBIT` drive, put C1 into the ARCADE:BIT and switch it on.
@@ -69,6 +71,8 @@ Repeat until **A = left wheels forward** and **B = right wheels forward**.
 
 1. Switch on the robot (REKA:BIT) and the controller (ARCADE:BIT).
 2. The top-right of the screen should turn green and show **LINK**.
+
+   ![Controller UI linked and driving forward](images/controller1-ui-forward.png)
 3. Put the robot on the floor and test:
    - **▲**: forward, and **▼**: backward
    - **◀ / ▶**: spin left / right
@@ -84,6 +88,8 @@ Repeat steps 2–6 using:
 
 Pair 2 uses **radio group 43**, so it won't interfere with pair 1 (group 42).
 Robot 2 starts up showing **2**, and controller 2's screen says **ROBOT 2 DRIVE**.
+
+![Controller 2 UI](images/controller2-ui-fwd-left.png)
 
 Robot 2's code already contains `SWAP_SIDES = true` and `INVERT_LEFT = true` to match its wiring. **Still run the wheel test**. If you wired robot 2 differently, adjust those settings. See [PAIR_DIFFERENCES.md](PAIR_DIFFERENCES.md).
 

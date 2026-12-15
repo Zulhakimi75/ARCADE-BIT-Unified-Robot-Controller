@@ -57,8 +57,17 @@ apply(drive, s)        // turns a drive code into tank(left, right) and shows an
 │                       [██████░░░]     │
 │                       59%             │
 ├───────────────────────────────────────┤
-│ D-PAD drive   A speed+   B speed-     │
+│ D-PAD drive A:spd+ B:spd-             │
 └───────────────────────────────────────┘
 ```
 
 The pressed directions light up yellow, and the centre square turns red when stopped.
+
+| State | Screen |
+|---|---|
+| Not linked, stopped (red centre, red **NO LINK**) | ![](images/controller1-ui-no-link.png) |
+| Linked, forward at 59% | ![](images/controller1-ui-forward.png) |
+| Linked, spin right at 78% | ![](images/controller1-ui-spin-right.png) |
+| Controller 2, forward-left curve at 100% | ![](images/controller2-ui-fwd-left.png) |
+
+The help line is kept to 25 characters: Arcade's `font5` is 6 px per character, and anything past 160 px is cut off.

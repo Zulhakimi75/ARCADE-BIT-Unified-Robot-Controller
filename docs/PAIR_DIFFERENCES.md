@@ -51,6 +51,10 @@ These are software fixes for the wiring. If you ever rewire robot 2 so that M1 i
 | Controller screen header | `REKA:BIT DRIVE` | `ROBOT 2 DRIVE` |
 | Robot start-up LEDs | ✘ (waiting for controller) | shows **2**, then ✘ |
 
+| Controller 1 | Controller 2 |
+|---|---|
+| ![Controller 1](images/controller1-ui-forward.png) | ![Controller 2](images/controller2-ui-fwd-left.png) |
+
 ## 4. Everything else is identical
 
 - Controls: D-pad drive, curves, A/B speed

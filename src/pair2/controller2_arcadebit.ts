@@ -115,5 +115,5 @@ scene.createRenderable(0, (target: Image, camera: scene.Camera) => {
 
     // help line
     target.drawLine(0, 104, 160, 104, 12)
-    target.print("D-PAD drive   A speed+   B speed-", 4, 109, 11, image.font5)
+    target.print("D-PAD drive A:spd+ B:spd-", 4, 109, 11, image.font5)   // 25 chars x 6 px fits 160 px
 })
