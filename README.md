@@ -25,6 +25,14 @@ Each robot runs on a **Cytron REKA:BIT** motor board. Each one is driven over th
 - **Wheel test:** buttons A and B on the robot's own micro:bit spin each side, to check the wiring without the controller.
 - **Two independent pairs** on different radio groups, so both robots can fight at the same time.
 
+## Controller UI
+
+| No robot connected | Driving forward | Spinning right | Controller 2, curve at 100% |
+|---|---|---|---|
+| ![No link](docs/images/controller1-ui-no-link.png) | ![Forward](docs/images/controller1-ui-forward.png) | ![Spin right](docs/images/controller1-ui-spin-right.png) | ![Controller 2](docs/images/controller2-ui-fwd-left.png) |
+
+> These images are previews rendered from the drawing code in `controllerN_arcadebit.ts` (160×120 screen, MakeCode Arcade default palette, shown 4× larger). The colours and layout match the code; the lettering on the real ARCADE:BIT uses Arcade's pixel font. See [docs/images/README.md](docs/images/README.md).
+
 ## Repository layout
 
 ```
