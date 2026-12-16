@@ -53,7 +53,7 @@ These are software fixes for the wiring. If you ever rewire robot 2 so that M1 i
 
 | Controller 1 | Controller 2 |
 |---|---|
-| ![Controller 1](images/controller1-ui-forward.png) | ![Controller 2](images/controller2-ui-fwd-left.png) |
+| ![Controller 1](../images/controller1-ui-forward.png) | ![Controller 2](../images/controller2-ui-fwd-left.png) |
 
 ## 4. Everything else is identical
 
