@@ -1,104 +1,122 @@
 # Step-by-Step Tutorial
 
-Build two remote-controlled fighting robots: a **REKA:BIT** robot driven by an **ARCADE:BIT** controller, ×2.
+Build a robot (REKA:BIT, SUMO:BIT or MOTION:BIT) and drive it from an ARCADE:BIT running the **master controller**.
 
-> Do one pair completely (steps 1–6), then repeat for pair 2 with the `pair2` files (step 7).
+> Do one robot completely (steps 1–7), then repeat steps 2–5 for every other robot. Every ARCADE:BIT gets the **same** controller program.
 
 ---
 
 ## Step 1: Gather the parts
 
-For each pair you need:
-- 2 × micro:bit **V2** (ARCADE:BIT needs V2)
-- 1 × Cytron REKA:BIT and its battery pack
-- 1 × Cytron ARCADE:BIT
-- 4 × DC gear motors with wheels (robot 2 uses mecanum wheels)
-- 2 × splice connectors, a small screwdriver, and a USB cable
+For each robot:
+- 1 × micro:bit **V2**
+- 1 × robot board: Cytron **REKA:BIT**, **SUMO:BIT** or **MOTION:BIT**, with its battery pack
+- the motors and wheels for that board (see [HARDWARE_WIRING.md](HARDWARE_WIRING.md))
+- MOTION:BIT only, if you want a battery reading: 1 × 10 kΩ and 1 × 4.7 kΩ resistor
 
-Label the micro:bits with tape, for example **R1**, **C1**, **R2** and **C2**, so you flash the right program onto each one.
+For each controller:
+- 1 × micro:bit **V2** (ARCADE:BIT needs V2)
+- 1 × Cytron **ARCADE:BIT**
 
-## Step 2: Wire the robot's motors (by side)
+Label the micro:bits with tape, for example **R1**, **S1**, **M1** and **C1**, so you flash the right program onto each one.
 
-1. Splice **front-left + rear-left** motor wires together, matching red to red and black to black, and connect them to the **M1** terminal.
-2. Splice **front-right + rear-right** together and connect them to the **M2** terminal.
-3. Tighten the terminal screws and give each wire a gentle tug to check it's held.
+## Step 2: Wire the motors
 
-```
-M1 ← Front-Left + Rear-Left
-M2 ← Front-Right + Rear-Right
-```
+| Board | Motors |
+|---|---|
+| REKA:BIT | 4 motors, paired **by side**: M1 = front-left + rear-left, M2 = front-right + rear-right |
+| SUMO:BIT | 2 motors: left motor port = left wheel, right motor port = right wheel |
+| MOTION:BIT | 4 motors, one per port: M1 = front-left, M2 = front-right, M3 = rear-left, M4 = rear-right |
 
-Don't put the two front motors on one channel: the robot won't be able to turn. Details are in [HARDWARE_WIRING.md](HARDWARE_WIRING.md).
+Diagrams and details are in [HARDWARE_WIRING.md](HARDWARE_WIRING.md).
 
-## Step 3: Program the robot (MakeCode for micro:bit + REKA:BIT extension)
+## Step 3: Program the robot (MakeCode for micro:bit)
 
-1. Go to **https://makecode.microbit.org** → **New Project** → name it `robot1`.
-2. **Extensions** → search **`rekabit`** → click the REKA:BIT card.
-3. Click the **JavaScript** tab at the top, delete all the code, and paste the whole of **`src/pair1/robot1_rekabit.ts`**.
-4. Plug micro:bit **R1** into the computer by USB → **Download** → copy the `.hex` file to the `MICROBIT` drive.
-5. Put R1 into the REKA:BIT (LEDs facing up) and switch the REKA:BIT on. The LEDs show ✘, which means it's waiting for the controller.
+1. Go to **https://makecode.microbit.org** → **New Project**. Give it a name, for example `robot-R1`.
+2. **Extensions** → search for the board and add its card:
+
+   | Robot | Search | File to paste |
+   |---|---|---|
+   | REKA:BIT | `rekabit` | `src/robots/robot_rekabit.ts` |
+   | SUMO:BIT | `sumobit` | `src/robots/robot_sumobit.ts` |
+   | MOTION:BIT | `motionbit` | `src/robots/robot_motionbit.ts` |
+
+3. Click the **JavaScript** tab, delete all the code, and paste the whole file.
+4. At the top, set **`ROBOT_NUMBER`** to a number from 1 to 9. Two robots **of the same type** must have different numbers. See [ROBOT_NUMBERS.md](ROBOT_NUMBERS.md).
+5. Plug the micro:bit in by USB → **Download** → copy the `.hex` file to the `MICROBIT` drive.
+6. Put the micro:bit into the robot board and switch it on. The LEDs scroll the robot's code (for example `R1`), then show ✘, which means it's waiting for a controller.
+
+> **SUMO:BIT:** switch it on while it sits on the **black** part of the arena. At start-up it reads the floor once to set the white-edge threshold.
 
 ## Step 4: Run the wheel test
 
-1. Lift the robot so the wheels are off the ground.
-2. Press **A** on the robot's micro:bit. The LEDs show `L`, and **both left wheels** should roll **forward** for 1 s.
-3. Press **B**. The LEDs show `R`, and **both right wheels** should roll **forward** for 1 s.
-4. If something is wrong, use the table below, change the setting at the top of the robot code, download again and retest:
+Lift the robot so the wheels are off the ground, then use the buttons on the **robot's own micro:bit**:
+
+| Robot | A | B |
+|---|---|---|
+| REKA:BIT / SUMO:BIT | left side forward 1 s (`L`) | right side forward 1 s (`R`) |
+| MOTION:BIT | each wheel in turn: `1` FL, `2` FR, `3` RL, `4` RR | all wheels forward 1 s (`F`) |
+
+Every wheel must roll **forward**. If not, change the settings at the top of the robot file, download again and retest:
 
 | Wheel test result | Change |
 |---|---|
-| A spins the right wheels | add/set `SWAP_SIDES = true` (copy the `tank()` function from `robot2_rekabit.ts`) |
-| a side rolls backward | `INVERT_LEFT = true` or `INVERT_RIGHT = true` |
-| front and rear on a side spin opposite | swap the wires of one motor on that side |
+| a side (or a wheel) rolls backward | set its `INVERT_…` flag to `true` (REKA/SUMO: `INVERT_LEFT` / `INVERT_RIGHT`; MOTION: `INV_FL`, `INV_FR`, `INV_RL`, `INV_RR`) |
+| REKA:BIT: A spins the right wheels | `SWAP_SIDES = true` |
+| MOTION:BIT: the wrong wheel spins for `1`–`4` | change the `FL` / `FR` / `RL` / `RR` lines to the right `M` ports |
+| REKA:BIT: front and rear on one side spin opposite | swap the wires of one motor on that side |
 
-Repeat until **A = left wheels forward** and **B = right wheels forward**.
+> The SUMO:BIT and MOTION:BIT files already contain the right-side fix (`INVERT_RIGHT = true`, and `INV_FR` / `INV_RR = true`) found on our robots. Run the test anyway, because your wiring may differ.
 
-## Step 5: Program the controller (MakeCode Arcade + radio + ARCADE:BIT extension)
+## Step 5 (MOTION:BIT only): battery sensing
 
-1. Go to **https://arcade.makecode.com** → **New Project** → name it `controller1`.
+The MOTION:BIT can't read its battery voltage by itself. To show the battery level, wire the divider in [HARDWARE_WIRING.md](HARDWARE_WIRING.md#motionbit-battery-sensing), then set `BATT_DIVIDER = true` in `robot_motionbit.ts`. Until then the controller shows **N/A**.
+
+## Step 6: Program the controller (MakeCode Arcade + radio)
+
+1. Go to **https://arcade.makecode.com** → **New Project** → name it `master-controller`.
 2. **Extensions** → search **`radio`** → add the first result (it may be called *radio-broadcast*).
    - If nothing appears: JavaScript view → **Explorer** → `pxt.json` → add `"radio": "*"` under `"dependencies"`.
-3. **Extensions** → paste `https://github.com/CytronTechnologies/pxt-arcadebit` → add the Cytron ARCADE:BIT extension.
-4. Click **JavaScript**, delete all the code, and paste the whole of **`src/pair1/controller1_arcadebit.ts`**.
-5. Check the simulator: you should see the UI with **NO LINK** in red. Press the arrow keys and the D-pad mirror lights up.
+3. Optional: **Extensions** → paste `https://github.com/CytronTechnologies/pxt-arcadebit` to add the Cytron ARCADE:BIT extension.
+4. Click **JavaScript**, delete all the code, and paste the whole of **`src/controller/controller_master_arcadebit.ts`**.
+5. The simulator should show the **SELECT ROBOT** menu:
 
-   ![Controller UI with no robot connected](images/controller1-ui-no-link.png)
-6. Plug micro:bit **C1** in by USB → **Download** → choose the **micro:bit V2 / ARCADE:BIT** hardware.
+   ![Select robot](images/master-1-select-robot.png)
+6. Plug the controller's micro:bit in by USB → **Download** → choose the **micro:bit V2 / ARCADE:BIT** hardware.
    - If it isn't listed: settings → enable **Experimental Hardware** → download again.
-7. Copy the `.hex` file to the `MICROBIT` drive, put C1 into the ARCADE:BIT and switch it on.
+7. Copy the `.hex` file to the `MICROBIT` drive, put the micro:bit into the ARCADE:BIT and switch it on.
 
-## Step 6: Drive it
+The same `.hex` works on **every** ARCADE:BIT, so you can copy it to all your controllers.
 
-1. Switch on the robot (REKA:BIT) and the controller (ARCADE:BIT).
-2. The top-right of the screen should turn green and show **LINK**.
+## Step 7: Pick the robot and drive
 
-   ![Controller UI linked and driving forward](images/controller1-ui-forward.png)
-3. Put the robot on the floor and test:
-   - **▲**: forward, and **▼**: backward
+1. Switch on the robot and check the code it shows, for example `R2`.
+2. On the controller: ▲ / ▼ to pick the robot type → **A**.
+3. ◀ / ▶ to pick the same number → **A**.
+
+   ![Robot number](images/master-2-robot-number.png)
+4. The top-right turns green and shows **LINK**, and the battery level appears.
+
+   ![Driving](images/master-5-rekabit-curve.png)
+5. Test the drive controls:
+   - **▲ / ▼**: forward / backward
    - **◀ / ▶**: spin left / right
-   - **▲+◀** etc.: curves
-   - **A / B**: change the speed (watch the speed bar)
-4. Switch the controller off: within 0.5 s the robot should stop and show ✘ (failsafe).
+   - **two directions**, for example ▲+◀: curve
+   - **A / B**: speed +10% / −10%
+   - **MOTION:BIT:** press **A + B** together to switch to **STRAFE**, then ◀ / ▶ slide sideways
 
-## Step 7: Build pair 2
+     ![Strafe](images/master-6-motionbit-strafe.png)
+6. Switch the controller off. Within 0.5 s the robot should stop and show ✘ (failsafe).
 
-Repeat steps 2–6 using:
-- **`src/pair2/robot2_rekabit.ts`** on micro:bit **R2** (MakeCode for micro:bit + `rekabit`)
-- **`src/pair2/controller2_arcadebit.ts`** on micro:bit **C2** (MakeCode Arcade + `radio` + ARCADE:BIT extension)
-
-Pair 2 uses **radio group 43**, so it won't interfere with pair 1 (group 42).
-Robot 2 starts up showing **2**, and controller 2's screen says **ROBOT 2 DRIVE**.
-
-![Controller 2 UI](images/controller2-ui-fwd-left.png)
-
-Robot 2's code already contains `SWAP_SIDES = true` and `INVERT_LEFT = true` to match its wiring. **Still run the wheel test**. If you wired robot 2 differently, adjust those settings. See [PAIR_DIFFERENCES.md](PAIR_DIFFERENCES.md).
+To drive a different robot, press the controller's **reset** button and pick again.
 
 ## Step 8: Battle check
 
-1. Switch on **all four** devices.
-2. Check that **controller 1 moves only robot 1** and **controller 2 moves only robot 2**.
-3. Both screens should show **LINK**.
-4. Fight! 🥊
+1. Switch on all the robots and controllers.
+2. Give each controller a different robot (type + number).
+3. Check that each controller moves **only** its own robot, and that every screen shows **LINK**.
+4. If a screen shows **WRONG BOT**, a robot of a different type is on that number. Check which robot you picked.
+5. Fight! 🥊
 
 ---
 
@@ -106,8 +124,12 @@ Robot 2's code already contains `SWAP_SIDES = true` and `INVERT_LEFT = true` to 
 
 | Setting | File | Default | Effect |
 |---|---|---|---|
-| `RADIO_GROUP` | controller **and** robot | 42 / 43 | pairing; must match within a pair |
-| `speed` (start value) | controller | 150 | starting speed |
-| `SPEED_STEP` | controller | 25 | how much A/B change the speed |
-| `TURN_RATIO` | robot | 0.35 | sharpness of curves (0 = pivot, 1 = straight) |
-| `FAILSAFE_MS` | robot | 500 | stop delay after losing the signal |
+| `ROBOT_NUMBER` | each robot | 1 | the robot's number, 1–9 |
+| `speed` (start value) | controller | 50 | starting speed in % |
+| `SPEED_STEP` | controller | 10 | how much A/B change the speed (%) |
+| `BATT_EMPTY` / `BATT_FULL` | controller | 6.0 / 8.4 V | battery voltage for 0% / 100%, per robot type |
+| `TURN_RATIO` | robots | 0.35 | sharpness of curves (0 = pivot, 1 = straight) |
+| `FAILSAFE_MS` | robots | 500 | stop delay after losing the signal |
+| `EDGE_GUARD` | SUMO:BIT | true | automatic backing away from the ring edge |
+| `ACCEL` | SUMO:BIT | 9 | SUMO:BIT acceleration factor, 1–9 |
+| `MECANUM` | MOTION:BIT | true | `false` for normal wheels (STRAFE then acts like spin/curve) |

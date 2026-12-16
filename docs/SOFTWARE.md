@@ -1,52 +1,57 @@
 # Software Used
 
-This project uses **two different Microsoft MakeCode editors**, one for each kind of board. The robot and the controller are separate micro:bits running separate programs, and they talk to each other over the micro:bit's built-in radio.
+This project uses **two Microsoft MakeCode editors**. The controller and each robot are separate micro:bits running separate programs, and they talk over the micro:bit's built-in radio.
 
-| | Robot (REKA:BIT) | Controller (ARCADE:BIT) |
-|---|---|---|
-| Editor | **MakeCode for micro:bit**: https://makecode.microbit.org | **MakeCode Arcade**: https://arcade.makecode.com |
-| Language used | JavaScript (TypeScript) tab | JavaScript (TypeScript) tab |
-| Extensions | `rekabit` | `radio`; Cytron ARCADE:BIT extension (`pxt-arcadebit`) |
-| What it controls | the 2 DC motor channels (M1, M2) and the 5×5 LEDs | the colour screen, D-pad and A/B buttons |
-| Source files | `src/pairN/robotN_rekabit.ts` | `src/pairN/controllerN_arcadebit.ts` |
-| micro:bit version | V1 or V2 | **V2 required** |
+| | Controller (ARCADE:BIT) | REKA:BIT robot | SUMO:BIT robot | MOTION:BIT robot |
+|---|---|---|---|---|
+| Editor | **MakeCode Arcade**: https://arcade.makecode.com | **MakeCode for micro:bit**: https://makecode.microbit.org | MakeCode for micro:bit | MakeCode for micro:bit |
+| Extension | `radio` (optional: Cytron `pxt-arcadebit`) | `rekabit` | `sumobit` | `motionbit` |
+| Extension link | – | github.com/cytrontechnologies/pxt-rekabit | github.com/CytronTechnologies/pxt-sumobit | github.com/CytronTechnologies/pxt-motionbit |
+| Controls | colour screen, D-pad, A/B | 2 motor channels, LEDs | 2 motors, edge + opponent sensors, RGB LEDs | 4 motor channels, RGB LEDs |
+| Battery reading | – | built in (`rekabit.readVin()`) | built in (`sumobit.readBatteryValue()`) | voltage divider on P1 (`pins.analogReadPin`) |
+| Source file | `src/controller/controller_master_arcadebit.ts` | `src/robots/robot_rekabit.ts` | `src/robots/robot_sumobit.ts` | `src/robots/robot_motionbit.ts` |
+| micro:bit | **V2 required** | V1 or V2 | V2 (what we use) | V1 or V2 |
+
+## Why one controller but three robot programs?
+
+- Each robot board has its **own** Cytron MakeCode extension, with its own motor blocks: `rekabit.runMotor`, `sumobit.setMotorsSpeed`, `motionbit.runMotor`. A micro:bit program is built for one board, so each board gets its own robot program.
+- The **controller** never touches a motor. It only sends drive codes and the speed over the radio, so a single program can drive all three boards.
+- All the robot programs use the **same radio message format** (see [HOW_IT_WORKS.md](HOW_IT_WORKS.md)) and reply with their **robot type**, so the controller can check it is talking to the robot you picked.
 
 ## Why two editors?
 
-- **REKA:BIT** is a motor and servo board for the micro:bit. Cytron publishes its driver as a MakeCode extension for the normal micro:bit editor, and that extension gives us blocks such as `rekabit.runMotor(...)` and `rekabit.brakeMotor(...)`.
-- **ARCADE:BIT** is Cytron's colour-display gamepad shield for the micro:bit. Its screen and buttons are driven by **MakeCode Arcade**, the game editor, which gives us `controller.up.isPressed()`, sprites and drawing on a 160×120 screen. The normal micro:bit editor can't drive that screen.
-- Both editors include the same micro:bit **radio** library, with the same packet format, so a number sent with `radio.sendNumber()` in Arcade is received by `radio.onReceivedNumber()` in the micro:bit editor.
+- The ARCADE:BIT's colour screen and buttons are driven by **MakeCode Arcade**, which gives `controller.up.isPressed()` and drawing on a 160×120 screen. The normal micro:bit editor can't drive that screen.
+- The robot boards' extensions run in the **normal micro:bit editor**.
+- Both editors share the same micro:bit **radio** library, so a number sent with `radio.sendNumber()` in Arcade is received by `radio.onReceivedNumber()` in the micro:bit editor, and the other way round.
 
-## 1. MakeCode for micro:bit + REKA:BIT extension (robot)
+## 1. Robot programs (MakeCode for micro:bit)
 
-1. Open https://makecode.microbit.org and click **New Project**. Name it, for example `robot1`.
-2. Add the extension: click **Extensions** (⚙ gear menu, or the toolbox under *Advanced*), search for **`rekabit`** and click the **REKA:BIT** card.
-   - Or paste: `https://github.com/cytrontechnologies/pxt-rekabit`
-3. Switch to the **JavaScript** tab, delete everything, and paste in `robot1_rekabit.ts` (or `robot2_rekabit.ts`).
-4. Connect the micro:bit by USB and click **Download**. Drag the `.hex` file onto the `MICROBIT` drive, or use WebUSB "Connect device".
+1. Open https://makecode.microbit.org and click **New Project**.
+2. Click **Extensions** and search for **`rekabit`**, **`sumobit`** or **`motionbit`**, depending on the board. Click its card.
+3. Switch to the **JavaScript** tab, delete everything, and paste in the robot file.
+4. Set `ROBOT_NUMBER` at the top.
+5. Connect the micro:bit by USB, click **Download**, and copy the `.hex` file onto the `MICROBIT` drive (or use WebUSB "Connect device").
 
-The radio blocks are built into the micro:bit editor, so no extra radio extension is needed.
+The radio blocks are built into the micro:bit editor, so no extra extension is needed.
 
-## 2. MakeCode Arcade + radio + ARCADE:BIT extension (controller)
+## 2. Master controller (MakeCode Arcade)
 
-1. Open https://arcade.makecode.com and click **New Project**. Name it, for example `controller1`.
-2. **Add the radio extension** (required):
-   - Click **Extensions**, search **`radio`** and add the first result. In Arcade it may appear as **radio-broadcast**; that works too, because it brings in the radio library.
-   - If the search shows nothing, add it by hand: in the **JavaScript** view, open **Explorer** (under the simulator), open `pxt.json`, and add `"radio": "*"` to `"dependencies"`:
+1. Open https://arcade.makecode.com and click **New Project**.
+2. **Add the radio extension** (required): click **Extensions**, search **`radio`** and add the first result. It may appear as **radio-broadcast**, which also works.
+   - If the search shows nothing: in the **JavaScript** view, open **Explorer** → `pxt.json` and add `"radio": "*"`:
      ```json
      "dependencies": {
          "device": "*",
          "radio": "*"
      }
      ```
-3. **Add the Cytron ARCADE:BIT extension** (recommended for the board's hardware support): click **Extensions** and paste `https://github.com/CytronTechnologies/pxt-arcadebit`.
-   > The controller code only uses standard MakeCode Arcade blocks (`controller.*`, `scene.*`, `image.*`, `radio.*`), so it compiles without this extension. Follow Cytron's instructions for this extension if your board needs it to run.
-4. Switch to **JavaScript**, delete everything, and paste in `controller1_arcadebit.ts` (or `controller2_arcadebit.ts`).
-5. Click **Download** and choose the **micro:bit V2 / ARCADE:BIT** hardware option.
-   - If micro:bit V2 isn't in the hardware list, open the settings and turn on **Experimental Hardware** (a one-time setting), then download again.
-6. Drag the `.hex` file onto the `MICROBIT` drive of the micro:bit that sits in the ARCADE:BIT.
+3. Optional: **Extensions** → paste `https://github.com/CytronTechnologies/pxt-arcadebit`. The controller only uses standard Arcade blocks (`controller.*`, `scene.*`, `image.*`, `music.*`, `radio.*`), so it compiles without this extension.
+4. Switch to **JavaScript**, delete everything, and paste in `controller_master_arcadebit.ts`.
+5. Click **Download** and choose **micro:bit V2 / ARCADE:BIT**. If it's missing, turn on **Experimental Hardware** in settings first.
+
+> **Don't name a variable `screen` in Arcade code.** `screen` is Arcade's built-in display image, and storing a number in it gives an image/number type error. The controller uses `uiScreen` for its menu state.
 
 ## Simulator notes
 
-- **Arcade simulator:** the screen UI and D-pad can be tested in the browser. **NO LINK** stays red because no robot is answering.
-- **micro:bit simulator:** the REKA:BIT extension blocks don't move anything in the simulator. Test on real hardware.
+- **Arcade simulator:** the menus and the drive screen can be tested in the browser. The drive screen stays on **NO LINK** because no robot is answering.
+- **micro:bit simulator:** the robot boards' blocks don't move anything in the simulator. Test on real hardware.
