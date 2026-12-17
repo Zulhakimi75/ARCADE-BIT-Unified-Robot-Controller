@@ -19,11 +19,11 @@ REKA:BIT has only **two** DC motor channels. The two motors on **the same side**
 
 ```
             FRONT
-   ┌──────────────────────┐
-   │ [FL]            [FR] │
-   │   ├── M1     M2 ──┤  │
-   │ [RL]            [RR] │
-   └──────────────────────┘
+   +----------------------+
+   | [FL]            [FR] |
+   |   +-- M1     M2 --+  |
+   | [RL]            [RR] |
+   +----------------------+
             REAR
   M1 = Front-Left + Rear-Left     (spliced in parallel)
   M2 = Front-Right + Rear-Right   (spliced in parallel)
@@ -43,10 +43,10 @@ REKA:BIT has only **two** DC motor channels. The two motors on **the same side**
 
 ```
             FRONT  (edge sensors + opponent sensors)
-   ┌──────────────────────┐
-   │ [LEFT]       [RIGHT] │
-   │ left port  right port│
-   └──────────────────────┘
+   +-----------------------+
+   | [LEFT]        [RIGHT] |
+   | left port  right port |
+   +-----------------------+
 ```
 
 - Left motor → SUMO:BIT **left** motor port, right motor → **right** motor port.
@@ -80,9 +80,9 @@ REKA:BIT has only **two** DC motor channels. The two motors on **the same side**
 The MOTION:BIT has no battery voltage reading, so add a **voltage divider** to the micro:bit's **P1** pin:
 
 ```
-  battery +  ──[ 10 kΩ ]──┬──[ 4.7 kΩ ]──  GND
-                          │
-                          P1
+  battery +  --[ 10 kOhm ]--+--[ 4.7 kOhm ]--  GND
+                            |
+                            P1
 ```
 
 - P1 sees about 0.32 × the battery voltage. 8.4 V gives about 2.7 V, which is under the micro:bit's 3.3 V limit. This is safe up to about **10 V**.

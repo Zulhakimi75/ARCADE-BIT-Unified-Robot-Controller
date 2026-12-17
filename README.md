@@ -4,11 +4,11 @@ Remote-controlled battle robots built with BBC micro:bit V2 and Cytron boards.
 **One controller program** runs on every **Cytron ARCADE:BIT** gamepad. At start-up you pick which robot to drive. It can be a **REKA:BIT**, a **SUMO:BIT** or a **MOTION:BIT**, and each robot has a number from 1 to 9. Several controllers can drive several robots in the same arena at the same time, including robots of the same type.
 
 ```
-  ┌──────────────────────┐       micro:bit radio        ┌────────────────────────┐
-  │  ARCADE:BIT          │ ── drive + speed ─────────▶  │  REKA:BIT   R1 … R9    │
-  │  (master controller) │                              │  SUMO:BIT   S1 … S9    │
-  │  pick type + number  │ ◀── type, battery, edge ──── │  MOTION:BIT M1 … M9    │
-  └──────────────────────┘                              └────────────────────────┘
+  +----------------------+      micro:bit radio       +------------------------+
+  | ARCADE:BIT           | --- drive + speed ------>  | REKA:BIT    R1 ... R9  |
+  | (master controller)  |                            | SUMO:BIT    S1 ... S9  |
+  | pick type + number   | <-- type, battery, edge -- | MOTION:BIT  M1 ... M9  |
+  +----------------------+                            +------------------------+
 ```
 
 | Pick a robot | Pick its number | Drive |
