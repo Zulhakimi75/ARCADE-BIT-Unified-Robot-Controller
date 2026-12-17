@@ -20,7 +20,15 @@
 | Screen shows **WRONG BOT** | The robot answering on that number is a different type. Press reset on the controller and pick the right type. See [ROBOT_NUMBERS.md](ROBOT_NUMBERS.md) |
 | One controller moves two robots | Two robots of the same type have the same `ROBOT_NUMBER`. Give them different numbers |
 | Link worked, then stopped after re-flashing | The new robot program has a different `ROBOT_NUMBER`, a missing extension (it didn't start; the LEDs don't show its code), or you flashed a legacy program |
-| Robot stutters or stops | Weak signal or low battery, so the 0.5 s failsafe is stopping it. Move closer and check the battery % |
+| Robot stutters or stops | Weak signal or weak batteries, so the 0.7 s failsafe is stopping it. Check the signal bars, and try fresh batteries |
+| Link drops often, and the screen shows **RESET!** | The robot is **restarting from power dips**, not losing radio. Use fresh batteries, check the battery wires, and make sure no servo is pushed past its stop (on REKA:BIT, check `CLAW_OPEN` / `CLAW_CLOSED`) |
+| Link drops often, signal bars low (0–1), no RESET! | Real radio range problem: move closer, keep the micro:bits' antennas (the top edge) clear of metal and batteries, and use fresh batteries in the controller too |
+
+## Speed
+
+| Problem | Fix |
+|---|---|
+| Robot is slow even at 100% | 100% already sends the motors full power (255). The rest is the battery: fresh or fully charged batteries make a big difference. REKA:BIT and MOTION:BIT can't go above 6 V (REKA:BIT cuts the motors above 7 V), so for more speed use faster motors or bigger wheels. On REKA:BIT, each channel drives two motors, which also limits speed |
 
 ## Driving direction
 
@@ -32,19 +40,27 @@ Always do the **wheel test** first (wheels off the ground; buttons A and B on th
 | ▲ spins left, ◀ goes forward | the **left side runs backward**: `INVERT_LEFT = true`, or `INV_FL` and `INV_RL = true` |
 | ▲ drives backward | both sides are reversed: flip both sides' flags |
 | Robot doesn't move at all, the screen shows **STOPPED** | speed is 0%: press **A** |
-| Wheels hum but don't move | speed too low for the motors: press **A** a few times, and check the battery |
+| Wheels hum but don't move | speed too low for the motors: press **A** a few times, and try fresh batteries |
 | MOTION:BIT STRAFE spins instead of sliding | mecanum wheels in the wrong corners: rollers must form an **X** seen from above. Swap FL ↔ FR and RL ↔ RR |
 | MOTION:BIT STRAFE goes diagonal | one wheel is reversed or on the wrong port: rerun wheel test A (`1`–`4`) |
 | REKA:BIT left/right don't turn | motors paired front/back: rewire **by side** |
 
-## Battery reading
+## REKA:BIT claw and ultrasonic## REKA:BIT claw and ultrasonic
 
 | Problem | Fix |
 |---|---|
-| MOTION:BIT shows **N/A** | expected until the divider is wired and `BATT_DIVIDER = true` |
-| Battery % always 0% or 100% | your pack isn't 2 × 18650: set `BATT_EMPTY` / `BATT_FULL` in the controller (see [HARDWARE_WIRING.md](HARDWARE_WIRING.md#battery-percentage)) |
-| MOTION:BIT volts look wrong | check the resistor values match `R_TOP` / `R_BOTTOM`, and that the divider's GND is the MOTION:BIT's GND |
-| Shows `--` | not linked yet, or the first battery reading hasn't arrived (it takes up to 1 s) |
+| Claw closes straight away after opening | something is within 8 cm of the ultrasonic sensor (even the claw itself). Aim the sensor past the claw, lower `PICK_DISTANCE`, or set `AUTO_GRAB = false` |
+| Claw never closes by itself | check TRIG = P12 and ECHO = P2; the controller should show a distance, not `--` or `far` all the time |
+| Claw buzzes or gets hot when closed | `CLAW_CLOSED` asks for more than the claw can close; move it a few degrees towards `CLAW_OPEN` |
+| A + B does nothing on REKA:BIT | make sure both the controller and robot run the new programs; the claw state badge should change OPEN / CLOSED |
+| Pressing A + B changes the speed | fixed in this version; flash the current controller program. A press that's part of A + B never changes the speed |
+
+## SUMO:BIT auto-attack
+
+| Problem | Fix |
+|---|---|
+| Robot only spins while A + B is held | no opponent sensor sees anything: check the sensors' wiring and LEDs |
+| Robot charges the wrong way | the motor sides are swapped or reversed: redo the wheel test |
 
 ## SUMO:BIT edge guard
 

@@ -10,13 +10,6 @@
 //  WIRING:  M1 = front-left    M2 = front-right
 //           M3 = rear-left     M4 = rear-right
 //
-//  BATTERY READING (MOTION:BIT has no built-in one) - voltage divider on P1:
-//     battery +  --[ 10k ]--+--[ 4.7k ]--  GND
-//                           |
-//                           P1
-//  Safe up to about 10 V. Not wired yet? keep BATT_DIVIDER = false
-//  and the controller shows N/A.
-//
 //  WHEEL TEST (wheels off the ground):
 //    A = each wheel one by one: 1=FL 2=FR 3=RL 4=RR     B = all forward
 // =====================================================================
@@ -24,14 +17,11 @@
 const ROBOT_NUMBER = 1
 const ROBOT_TYPE = 3               // 3 = MOTION:BIT (don't change)
 
-const FAILSAFE_MS = 500
+const FAILSAFE_MS = 700
 const TURN_RATIO = 0.35
 const TEST_SPEED = 150
 const MECANUM = true               // false = normal wheels (no sideways slide)
 
-const BATT_DIVIDER = false         // set true once the resistors are on P1
-const R_TOP = 10.0                 // kOhm, battery + to P1
-const R_BOTTOM = 4.7               // kOhm, P1 to GND
 
 const FL = MotionBitMotorChannel.M1
 const FR = MotionBitMotorChannel.M2
@@ -42,8 +32,11 @@ const INV_FR = true                // right side was spinning backward
 const INV_RL = false
 const INV_RR = true                // right side was spinning backward
 
-const STATUS_BASE = 1000000
-const BATT_NA = 9999
+// ---- radio codes (must match controller) ----
+const STATUS_BASE = 1000000000
+const NA = 999
+const F_EDGE = 1, F_CLAW_OPEN = 2, F_ATTACK = 4, F_BOOT = 8
+const BOOT_FLAG_MS = 4000
 
 // Drive codes (must match controller)
 const STOP = 0, FWD = 1, BACK = 2, LEFT = 3, RIGHT = 4
@@ -52,10 +45,9 @@ const SLIDE_L = 9, SLIDE_R = 10
 const DIAG_FL = 11, DIAG_FR = 12, DIAG_BL = 13, DIAG_BR = 14
 
 radio.setGroup(ROBOT_TYPE * 10 + ROBOT_NUMBER)
+radio.setTransmitPower(7)          // strongest signal
 
 let lastPacket = -100000
-let lastBatt = -100000
-let voltsCode = BATT_NA
 let curDrive = -1
 let curSpeed = -1
 let failsafeActive = true
@@ -106,7 +98,7 @@ function apply(drive: number, pct: number) {
         else if (drive == DIAG_BL) drive = BACK_L
         else if (drive == DIAG_BR) drive = BACK_R
     }
-    if (s == 0 || drive == STOP) { wheels(0, 0, 0, 0); basic.showIcon(IconNames.SmallSquare, 0); return }
+    if (s == 0 || drive == STOP || drive > DIAG_BR) { wheels(0, 0, 0, 0); basic.showIcon(IconNames.SmallSquare, 0); return }
     if (drive == FWD) { tank(s, s); images.arrowImage(ArrowNames.North).showImage(0, 0) }
     else if (drive == BACK) { tank(-s, -s); images.arrowImage(ArrowNames.South).showImage(0, 0) }
     else if (drive == LEFT) { tank(-s, s); basic.showString("L", 0) }
@@ -123,11 +115,11 @@ function apply(drive: number, pct: number) {
     else if (drive == DIAG_BR) { mecanum(1, -1, 0, s); images.arrowImage(ArrowNames.SouthEast).showImage(0, 0) }
 }
 
-// ---------- battery via divider on P1 ----------
-function readVolts(): number {
-    // micro:bit analog: 0-1023 for 0-3.3 V
-    const vPin = pins.analogReadPin(AnalogPin.P1) * 3.3 / 1023
-    return vPin * (R_TOP + R_BOTTOM) / R_BOTTOM
+// ---------- status reply ----------
+function sendStatus() {
+    let f = 0
+    if (input.runningTime() < BOOT_FLAG_MS) f += F_BOOT
+    radio.sendNumber(STATUS_BASE + ROBOT_TYPE * 100000000 + NA * 100 + f)
 }
 
 // ---------- radio ----------
@@ -135,12 +127,12 @@ radio.onReceivedNumber(function (n) {
     if (n >= STATUS_BASE) return
     const drive = Math.idiv(n, 1000)
     const pct = n % 1000
-    if (drive < 0 || drive > 14 || pct > 100) return
+    if (drive < 0 || drive > 15 || pct > 100) return
 
     lastPacket = input.runningTime()
     if (failsafeActive) leds(MotionBitRgbColors.Green)
     failsafeActive = false
-    radio.sendNumber(STATUS_BASE + ROBOT_TYPE * 100000 + voltsCode)
+    sendStatus()
 
     if (drive != curDrive || pct != curSpeed) {
         curDrive = drive
@@ -149,7 +141,7 @@ radio.onReceivedNumber(function (n) {
     }
 })
 
-// ---------- failsafe + battery ----------
+// ---------- failsafe ----------
 basic.forever(function () {
     const now = input.runningTime()
     if (!failsafeActive && now - lastPacket > FAILSAFE_MS) {
@@ -159,10 +151,6 @@ basic.forever(function () {
         wheels(0, 0, 0, 0)
         leds(MotionBitRgbColors.Red)
         basic.showIcon(IconNames.No, 0)
-    }
-    if (BATT_DIVIDER && now - lastBatt > 1000) {
-        lastBatt = now
-        voltsCode = Math.constrain(Math.round(readVolts() * 100), 0, 9998)
     }
     basic.pause(50)
 })

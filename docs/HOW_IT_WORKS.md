@@ -36,44 +36,52 @@ message = drive × 1000 + speed%
 | 8 | REV-RIGHT | −s | −s × 0.35 |
 | 9 / 10 | SLIDE LEFT / RIGHT | mecanum (see below) | |
 | 11–14 | DIAG F-L / F-R / B-L / B-R | mecanum (see below) | |
+| 15 | AUTO-ATTACK (SUMO:BIT, while A + B is held) | from the opponent sensors | |
 
-Codes 9–14 are only sent in MOTION:BIT **STRAFE** mode. REKA:BIT, SUMO:BIT, and MOTION:BIT with `MECANUM = false` turn them into the nearest tank move (slide → spin, diagonal → curve).
+Codes 9–14 are only sent in MOTION:BIT **STRAFE** mode. REKA:BIT, SUMO:BIT, and MOTION:BIT with `MECANUM = false` turn them into the nearest tank move (slide → spin, diagonal → curve). REKA:BIT and MOTION:BIT treat code 15 as STOP.
 
 Each robot converts the percentage to a motor value: `s = speed% × 255 / 100`. `0.35` is `TURN_RATIO`, the speed of the inner side on curves.
+
+**Claw (REKA:BIT):** `20000 + n` toggles the claw, where `n` is a number from 0 to 9 that goes up by one on every A + B press. The controller sends it twice in case one copy is lost. The robot ignores a copy whose `n` it has already seen, so one press never toggles twice.
 
 ### Robot → controller (a reply to every message)
 
 ```
-status = 1 000 000 + type × 100 000 + edge × 10 000 + volts × 100
+status = 1 000 000 000 + type × 100 000 000 + distance × 100 + flags
 ```
 
 | Part | Values |
 |---|---|
 | `type` | 1 = SUMO:BIT, 2 = REKA:BIT, 3 = MOTION:BIT |
-| `edge` | 1 if the SUMO:BIT edge guard fired in the last 0.8 s, otherwise 0 |
-| `volts × 100` | battery voltage, for example `782` = 7.82 V; `9999` = no reading (MOTION:BIT without divider) |
+| `distance` | REKA:BIT ultrasonic, in cm; `255` = nothing in range; `999` = no sensor |
+| `flags` | add up: `1` edge guard fired in the last 0.8 s · `2` claw open · `4` auto-attacking · `8` robot started less than 4 s ago |
 
-Example: `1200782` = REKA:BIT, no edge, 7.82 V.
+Example: `1200002302` = REKA:BIT, 23 cm, claw open.
 
-Status numbers are always 1 000 000 or more, and drive messages are always under 15 000. So each side simply ignores the other kind, including messages from other controllers on the same group.
+Drive and claw messages are always under 1 000 000 000, and status messages are always above it. So each side simply ignores the other kind, including messages from other controllers on the same group. Every number fits in the radio's 32-bit integer (the largest is about 1.3 × 10⁹).
 
-## LINK, NO LINK and WRONG BOT
+## LINK, NO LINK, WRONG BOT and signal bars
 
-- If the last status from the **right robot type** arrived less than **600 ms** ago, the screen shows a green **LINK**.
+- If the last status from the **right robot type** arrived less than **1 s** ago, the screen shows a green **LINK**. That means about 10 replies in a row have to be lost before it changes.
 - If a status came from a **different** type, it shows an orange **WRONG BOT**.
-- Otherwise it shows a red **NO LINK**.
+- Otherwise it shows a red **NO LINK**, with a falling two-note beep. A short high beep plays when the link comes back.
+- The **signal bars** come from the strength of the last reply (`radio.receivedPacket(RadioPacketProperty.SignalStrength)`): 4 bars above −60 dBm, 3 above −70, 2 above −80, 1 above −90.
 
-## Battery percentage
+## RESET! (robot restarted)
 
-```
-percent = (volts − BATT_EMPTY) × 100 / (BATT_FULL − BATT_EMPTY)     (kept within 0–100)
-```
+For its first 4 s after power-on, each robot sets flag `8` in its replies. If the controller sees that flag **after it was already linked** to that robot, the robot must have restarted. The controller then shows a red **RESET!** for 3 s and beeps.
 
-The bar is green above 50%, yellow from 20 to 50%, and red below 20%. Robots read their battery once a second.
+![Reset](images/master-11-robot-reset.png)
+
+A reset while driving is nearly always a **power dip**: weak batteries, a stalled servo or motor, or a loose battery wire. Good signal bars plus RESET! means the problem is power, not the radio.
 
 ## Failsafe
 
-If a robot hears **no drive message for 500 ms** (`FAILSAFE_MS`), it stops all motors and shows ✘. On SUMO:BIT and MOTION:BIT the RGB LEDs also turn red. This stops the robot if the controller is switched off, its battery dies, or it goes out of range.
+If a robot hears **no message for 700 ms** (`FAILSAFE_MS`), it stops all motors and shows ✘. On SUMO:BIT and MOTION:BIT the RGB LEDs also turn red. This stops the robot if the controller is switched off, its battery dies, or it goes out of range.
+
+## Speed buttons and A + B
+
+A and B change the speed when you **let go** of them. A press that was part of an **A + B** combo never changes the speed. Each button remembers this for its own press, so it works whichever button you let go of first, or if you let go of both at once. The combo action (claw, strafe) starts the moment the second button goes down, so even a quick tap works, and it only runs once per press.
 
 ## Only update the motors when something changes
 
@@ -91,6 +99,31 @@ While the robot is driving forward, spinning or curving forward, it checks both 
 
 The edge guard doesn't run while reversing, because the edge sensors are at the front. Set `EDGE_GUARD = false` to turn it off.
 
+## SUMO:BIT auto-attack
+
+While you **hold A + B**, the controller sends drive code 15. Every 20 ms the robot reads its five opponent sensors and picks a move:
+
+| Opponent seen by | Move |
+|---|---|
+| front centre, or both front-left and front-right | charge straight at full power (`ATTACK_CHARGE`) |
+| front-left only | veer left |
+| front-right only | veer right |
+| left side | spin left |
+| right side | spin right |
+| nothing | slow spin to search (`ATTACK_SEARCH`) |
+
+The edge guard still works during the attack. The robot's RGB LEDs turn purple and the controller shows **ATTACK!**. Let go of A + B to drive by hand again.
+
+![Attack](images/master-10-sumobit-attack.png)
+
+## REKA:BIT claw and auto-grab
+
+- **A + B** toggles the claw: closed → open → closed. At power-on it starts closed.
+- The ultrasonic sensor is read every 100 ms, and the distance is shown on the controller.
+- While the claw is **open**, and has been open for at least 0.8 s, it **closes by itself** as soon as something is within 8 cm (`PICK_DISTANCE`).
+
+![Claw](images/master-5-rekabit-claw-open.png)
+
 ## MOTION:BIT mecanum mixing
 
 With `x` = slide right (+), `y` = forward (+) and `r` = turn clockwise (+):
@@ -100,25 +133,26 @@ FL = y + x + r      FR = y − x − r
 RL = y − x + r      RR = y + x − r
 ```
 
-The four values are scaled so the largest is 1, then multiplied by the speed. **A + B** on the controller switches between TANK (◀ / ▶ spin) and STRAFE (◀ / ▶ slide), with a short beep: high for STRAFE, low for TANK. Pressing A and B together also changes the speed by +10% and −10%, which cancel out.
+The four values are scaled so the largest is 1, then multiplied by the speed. **A + B** on a MOTION:BIT switches between TANK (◀ / ▶ spin) and STRAFE (◀ / ▶ slide), with a short beep: high for STRAFE, low for TANK. It doesn't change the speed.
 
 ## Controller drive screen (160 × 120)
 
 ```
 +---------------------------------------+
-| SUMO:BIT S1                 [ LINK ]  |
+| REKA:BIT R2           .:|| [ LINK ]   |
 +---------------------------------------+
 |        [^]           SPEED            |
-|     [<][#][>]        #######...       |
-|        [v]           70%              |
-|                      BATTERY          |
-|                      [######..]|      |
-| FORWARD              75% 7.8V         |
+|     [<][#][>]        ##########       |
+|        [v]           100%             |
+|                      DISTANCE         |
+|                      23cm             |
+|                      CLAW             |
+| FORWARD              [ OPEN ]         |
 +---------------------------------------+
-| A:+10%  B:-10%                        |
+| A:+10 B:-10 A+B:claw                  |
 +---------------------------------------+
 ```
 
-Pressed directions light up yellow, and the centre square turns red when stopped. MOTION:BIT adds a **TANK / STRAFE** badge in the bottom-right corner.
+Pressed directions light up yellow, and the centre square turns red when stopped (orange while auto-attacking). Under the speed, the screen depends on the robot: distance and claw **OPEN / CLOSED** on REKA:BIT, **TANK / STRAFE** on MOTION:BIT, and **MANUAL / ATTACK** on SUMO:BIT. Warnings (**RESET!**, **EDGE!**, **ATTACK!**) appear under the D-pad, in place of the move name.
 
 Arcade's fonts are 6 px per character, so a line of text can hold at most 26 characters within the 160 px width.
