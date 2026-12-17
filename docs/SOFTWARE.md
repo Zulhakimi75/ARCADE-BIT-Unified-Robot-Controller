@@ -8,7 +8,6 @@ This project uses **two Microsoft MakeCode editors**. The controller and each ro
 | Extension | `radio` (optional: Cytron `pxt-arcadebit`) | `rekabit` | `sumobit` | `motionbit` |
 | Extension link | – | github.com/cytrontechnologies/pxt-rekabit | github.com/CytronTechnologies/pxt-sumobit | github.com/CytronTechnologies/pxt-motionbit |
 | Controls | colour screen, D-pad, A/B | 2 motor channels, LEDs | 2 motors, edge + opponent sensors, RGB LEDs | 4 motor channels, RGB LEDs |
-| Battery reading | – | built in (`rekabit.readVin()`) | built in (`sumobit.readBatteryValue()`) | voltage divider on P1 (`pins.analogReadPin`) |
 | Source file | `src/controller/controller_master_arcadebit.ts` | `src/robots/robot_rekabit.ts` | `src/robots/robot_sumobit.ts` | `src/robots/robot_motionbit.ts` |
 | micro:bit | **V2 required** | V1 or V2 | V2 (what we use) | V1 or V2 |
 

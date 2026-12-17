@@ -8,8 +8,9 @@
 | 1 per controller | Cytron **ARCADE:BIT** | handheld controller with colour screen and buttons |
 | 1 per robot | Cytron **REKA:BIT**, **SUMO:BIT** or **MOTION:BIT** | robot motor driver |
 | 2 or 4 per robot | DC gear motors + wheels | see each board below |
-| 1 per robot | battery pack | motor power; the battery % assumes 2 × 18650 Li-ion (7.4 V) |
-| MOTION:BIT only | 10 kΩ + 4.7 kΩ resistors | battery voltage reading |
+| 1 per robot | battery pack | REKA:BIT / MOTION:BIT: 4 × AA or 1 × 18650 (3.6–6 V input) · SUMO:BIT: 2S–6S LiPo (7–25 V input) |
+| REKA:BIT claw | 1 × RC servo + claw | servo on **S4** |
+| REKA:BIT, optional | HC-SR04-style ultrasonic sensor | distance on the controller + auto-grab |
 
 ---
 
@@ -35,7 +36,20 @@ REKA:BIT has only **two** DC motor channels. The two motors on **the same side**
 - A REKA:BIT with **mecanum** wheels (our robot 2) still drives like a tank. It **can't strafe**, because each side shares one channel. For strafing, use a MOTION:BIT.
 - Our robot 2 came out with M1 on the right side and the left side reversed, so its copy of `robot_rekabit.ts` uses `SWAP_SIDES = true` and `INVERT_LEFT = true`.
 
-**Battery:** read by the REKA:BIT itself (`rekabit.readVin()`), so no extra wiring is needed.
+**Power:** the REKA:BIT takes 3.6–6 V, normally from its 4 × AA holder. Above 7 V it cuts power to the motors and servos.
+
+### REKA:BIT claw and ultrasonic sensor
+
+| Part | Connect to | Setting in `robot_rekabit.ts` |
+|---|---|---|
+| claw servo | servo port **S4** | `CLAW_SERVO`, `CLAW_OPEN = 45`, `CLAW_CLOSED = 135` |
+| ultrasonic TRIG | **P12** | `TRIG_PIN` |
+| ultrasonic ECHO | **P2** | `ECHO_PIN` |
+
+- Only the claw servo is moved. Other servos on S1–S3 are left where they are.
+- Find your claw's real open and closed angles with the claw empty, and keep both settings inside that range. A servo pushed past its stop **stalls**, draws a lot of current, and the voltage dip can drop the radio link or reset the micro:bit. The controller then shows **RESET!**.
+- Auto-grab: while the claw is open, it closes by itself when something is within `PICK_DISTANCE` (8 cm). Set `AUTO_GRAB = false` to only grab by hand.
+- No ultrasonic sensor? Set `ULTRASONIC = false`. The controller then shows `--` for the distance.
 
 ---
 
@@ -52,8 +66,6 @@ REKA:BIT has only **two** DC motor channels. The two motors on **the same side**
 - Left motor → SUMO:BIT **left** motor port, right motor → **right** motor port.
 - The **edge sensors** (left and right, underneath) are used by the edge guard. The robot sets their threshold at start-up, so **switch it on while it sits on the black part of the arena**.
 - The opponent sensors (pins P12–P16) aren't used by this program, so they're free for your own auto-attack code.
-
-**Battery:** read by the SUMO:BIT itself (`sumobit.readBatteryValue()`), so no extra wiring is needed.
 
 ---
 
@@ -75,40 +87,7 @@ REKA:BIT has only **two** DC motor channels. The two motors on **the same side**
 - Wired in a different order? Don't rewire; change the `FL` / `FR` / `RL` / `RR` lines in `robot_motionbit.ts`.
 - Normal (non-mecanum) wheels? Set `MECANUM = false`.
 
-### MOTION:BIT battery sensing
-
-The MOTION:BIT has no battery voltage reading, so add a **voltage divider** to the micro:bit's **P1** pin:
-
-```
-  battery +  --[ 10 kOhm ]--+--[ 4.7 kOhm ]--  GND
-                            |
-                            P1
-```
-
-- P1 sees about 0.32 × the battery voltage. 8.4 V gives about 2.7 V, which is under the micro:bit's 3.3 V limit. This is safe up to about **10 V**.
-- Connect GND to the MOTION:BIT's GND, so the battery and the micro:bit share ground.
-- Then set `BATT_DIVIDER = true` in `robot_motionbit.ts`. If you use different resistors, change `R_TOP` and `R_BOTTOM`.
-- Until it's wired (`BATT_DIVIDER = false`), the controller shows **N/A**.
-
-> ⚠️ Never connect the battery straight to P1. More than 3.3 V on a micro:bit pin can damage it.
-
----
-
-## Battery percentage
-
-The controller converts volts to a percentage with a straight line between empty and full:
-
-| Pack | Empty (0%) | Full (100%) | Set in controller |
-|---|---|---|---|
-| 2 × 18650 Li-ion (default) | 6.0 V | 8.4 V | `BATT_EMPTY = 6.0`, `BATT_FULL = 8.4` |
-| 4 × AA alkaline | 4.4 V | 6.0 V | `4.4` / `6.0` |
-| 1 × 3.7 V Li-ion | 3.3 V | 4.2 V | `3.3` / `4.2` |
-
-`BATT_EMPTY` and `BATT_FULL` are lists with one entry per robot type: `[unused, SUMO, REKA, MOTION]`.
-
----
-
-## The wheel test (do this first, every time you rewire)
+## The wheel test## The wheel test (do this first, every time you rewire)
 
 Lift the robot so the wheels are off the ground.
 

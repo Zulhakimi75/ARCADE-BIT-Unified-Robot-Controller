@@ -12,7 +12,7 @@ For each robot:
 - 1 × micro:bit **V2**
 - 1 × robot board: Cytron **REKA:BIT**, **SUMO:BIT** or **MOTION:BIT**, with its battery pack
 - the motors and wheels for that board (see [HARDWARE_WIRING.md](HARDWARE_WIRING.md))
-- MOTION:BIT only, if you want a battery reading: 1 × 10 kΩ and 1 × 4.7 kΩ resistor
+- REKA:BIT with a claw: 1 × RC servo for the claw, and optionally an HC-SR04-style ultrasonic sensor
 
 For each controller:
 - 1 × micro:bit **V2** (ARCADE:BIT needs V2)
@@ -68,9 +68,11 @@ Every wheel must roll **forward**. If not, change the settings at the top of the
 
 > The SUMO:BIT and MOTION:BIT files already contain the right-side fix (`INVERT_RIGHT = true`, and `INV_FR` / `INV_RR = true`) found on our robots. Run the test anyway, because your wiring may differ.
 
-## Step 5 (MOTION:BIT only): battery sensing
+## Step 5 (REKA:BIT with a claw): claw and ultrasonic
 
-The MOTION:BIT can't read its battery voltage by itself. To show the battery level, wire the divider in [HARDWARE_WIRING.md](HARDWARE_WIRING.md#motionbit-battery-sensing), then set `BATT_DIVIDER = true` in `robot_motionbit.ts`. Until then the controller shows **N/A**.
+1. Plug the claw servo into **S4**, the ultrasonic TRIG into **P12** and ECHO into **P2**. See [HARDWARE_WIRING.md](HARDWARE_WIRING.md#rekabit-claw-and-ultrasonic-sensor).
+2. Check `CLAW_OPEN` (45°) and `CLAW_CLOSED` (135°) suit your claw. Both must be angles the claw can **really reach**, or the servo stalls and can reset the robot.
+3. No ultrasonic sensor? Set `ULTRASONIC = false`.
 
 ## Step 6: Program the controller (MakeCode Arcade + radio)
 
@@ -95,18 +97,24 @@ The same `.hex` works on **every** ARCADE:BIT, so you can copy it to all your co
 3. ◀ / ▶ to pick the same number → **A**.
 
    ![Robot number](images/master-2-robot-number.png)
-4. The top-right turns green and shows **LINK**, and the battery level appears.
+4. The top-right turns green and shows **LINK** with signal bars.
 
-   ![Driving](images/master-5-rekabit-curve.png)
+   ![Driving](images/master-3-sumobit-forward.png)
 5. Test the drive controls:
    - **▲ / ▼**: forward / backward
    - **◀ / ▶**: spin left / right
    - **two directions**, for example ▲+◀: curve
-   - **A / B**: speed +10% / −10%
+   - **A / B**: speed +10% / −10% (the change happens when you let go)
    - **MOTION:BIT:** press **A + B** together to switch to **STRAFE**, then ◀ / ▶ slide sideways
 
      ![Strafe](images/master-6-motionbit-strafe.png)
-6. Switch the controller off. Within 0.5 s the robot should stop and show ✘ (failsafe).
+   - **REKA:BIT:** press **A + B** to open the claw. Hold something about 5 cm in front of the ultrasonic sensor, and the claw should close by itself. Press **A + B** again to open it and let go.
+
+     ![Claw](images/master-5-rekabit-claw-open.png)
+   - **SUMO:BIT:** in the arena, **hold A + B**. The robot turns towards the opponent and charges, and the screen shows **ATTACK!**.
+
+     ![Attack](images/master-10-sumobit-attack.png)
+6. Switch the controller off. Within 0.7 s the robot should stop and show ✘ (failsafe), and when you switch the controller back on it reconnects. Switch the robot off instead, and the controller should play a falling beep and show **NO LINK**.
 
 To drive a different robot, press the controller's **reset** button and pick again.
 
@@ -127,9 +135,11 @@ To drive a different robot, press the controller's **reset** button and pick aga
 | `ROBOT_NUMBER` | each robot | 1 | the robot's number, 1–9 |
 | `speed` (start value) | controller | 50 | starting speed in % |
 | `SPEED_STEP` | controller | 10 | how much A/B change the speed (%) |
-| `BATT_EMPTY` / `BATT_FULL` | controller | 6.0 / 8.4 V | battery voltage for 0% / 100%, per robot type |
 | `TURN_RATIO` | robots | 0.35 | sharpness of curves (0 = pivot, 1 = straight) |
-| `FAILSAFE_MS` | robots | 500 | stop delay after losing the signal |
+| `FAILSAFE_MS` | robots | 700 | stop delay after losing the signal |
+| `CLAW_OPEN` / `CLAW_CLOSED` | REKA:BIT | 45 / 135 | claw servo angles |
+| `AUTO_GRAB` / `PICK_DISTANCE` | REKA:BIT | true / 8 cm | close the claw by itself when something is this close |
+| `ATTACK_CHARGE` / `ATTACK_TURN` / `ATTACK_SEARCH` | SUMO:BIT | 255 / 180 / 90 | motor power for charging, turning and searching |
 | `EDGE_GUARD` | SUMO:BIT | true | automatic backing away from the ring edge |
 | `ACCEL` | SUMO:BIT | 9 | SUMO:BIT acceleration factor, 1–9 |
 | `MECANUM` | MOTION:BIT | true | `false` for normal wheels (STRAFE then acts like spin/curve) |

@@ -6,13 +6,14 @@
 |---|---|
 | `master-1-select-robot.png` | start-up menu, SUMO:BIT selected |
 | `master-2-robot-number.png` | robot number screen, REKA:BIT number 2 |
-| `master-3-sumobit-forward.png` | SUMO:BIT S1 linked, ▲ held, 70%, battery 75% (7.8 V) |
+| `master-3-sumobit-forward.png` | SUMO:BIT S1 linked (4 signal bars), ▲ held, 70% |
 | `master-4-sumobit-edge.png` | SUMO:BIT S1 at 100%, edge guard fired (**EDGE!**) |
-| `master-5-rekabit-curve.png` | REKA:BIT R2 linked, ▲+◀ curve, 60%, battery 50% (yellow) |
-| `master-6-motionbit-strafe.png` | MOTION:BIT M1 in **STRAFE**, ◀ = slide left, 80%, battery **N/A** (no divider) |
-| `master-7-motionbit-tank-low-batt.png` | MOTION:BIT M1 in **TANK**, spin right, 50%, battery 17% (red) |
+| `master-5-rekabit-claw-open.png` | REKA:BIT R2, ▲ held, 100%, object at 23 cm, claw **OPEN** |
+| `master-6-motionbit-strafe.png` | MOTION:BIT M1 in **STRAFE**, ◀ = slide left, 80% |
 | `master-8-no-link-stopped.png` | REKA:BIT R1, red **NO LINK**, speed 0% (**STOPPED**) |
 | `master-9-wrong-robot.png` | SUMO:BIT S3 picked but another robot type answered: **WRONG BOT** |
+| `master-10-sumobit-attack.png` | SUMO:BIT S1 with A + B held: **ATTACK!** |
+| `master-11-robot-reset.png` | REKA:BIT R1 restarted while driving (power dip): **RESET!**, weak signal (1 bar) |
 
 These are made by `tools/render_master_ui.py`, which redraws exactly what the controller's drawing code draws:
 
