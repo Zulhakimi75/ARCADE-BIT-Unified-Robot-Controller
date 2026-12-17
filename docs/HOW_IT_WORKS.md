@@ -3,8 +3,8 @@
 ## Start-up menus (controller)
 
 ```
-SELECT ROBOT  ──A──▶  ROBOT NUMBER  ──A──▶  DRIVE
- ▲/▼ type     ◀──B──   ◀/▶ 1–9               radio.setGroup(type × 10 + number)
+SELECT ROBOT  --A-->  ROBOT NUMBER  --A-->  DRIVE
+ up/down type  <--B--  left/right 1-9        radio.setGroup(type x 10 + number)
 ```
 
 | Select robot | Robot number |
@@ -105,18 +105,18 @@ The four values are scaled so the largest is 1, then multiplied by the speed. **
 ## Controller drive screen (160 × 120)
 
 ```
-┌───────────────────────────────────────┐
-│ SUMO:BIT S1                 [ LINK ]  │
-├───────────────────────────────────────┤
-│        [^]           SPEED            │
-│     [<][■][>]        ███████░░░       │
-│        [v]           70%              │
-│                      BATTERY          │
-│                      [██████░░]▌      │
-│ FORWARD              75% 7.8V         │
-├───────────────────────────────────────┤
-│ A:+10%  B:-10%                        │
-└───────────────────────────────────────┘
++---------------------------------------+
+| SUMO:BIT S1                 [ LINK ]  |
++---------------------------------------+
+|        [^]           SPEED            |
+|     [<][#][>]        #######...       |
+|        [v]           70%              |
+|                      BATTERY          |
+|                      [######..]|      |
+| FORWARD              75% 7.8V         |
++---------------------------------------+
+| A:+10%  B:-10%                        |
++---------------------------------------+
 ```
 
 Pressed directions light up yellow, and the centre square turns red when stopped. MOTION:BIT adds a **TANK / STRAFE** badge in the bottom-right corner.
