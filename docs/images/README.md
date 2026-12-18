@@ -23,7 +23,7 @@ python3 tools/render_master_ui.py docs/images
 
 They use the 160×120 screen and the MakeCode Arcade default palette, shown 4× larger (640×480). A monospace font stands in for Arcade's 6-px pixel font, so the lettering on the real ARCADE:BIT looks blockier. If you change the drawing code in the controller, update the script to match and run it again.
 
-## Legacy pair controllers (`legacy/`)
+## Legacy pair controllers (`src/legacy/`)
 
 | File | Shows |
 |---|---|
