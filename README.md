@@ -46,13 +46,9 @@ Remote-controlled battle robots built with BBC micro:bit V2 and Cytron boards.
 |---|---|---|
 | <img src="docs/images/master-11-robot-reset.png" alt="Reset" width="230"> | <img src="docs/images/master-6-motionbit-strafe.png" alt="Strafe" width="230"> | <img src="docs/images/master-8-no-link-stopped.png" alt="No link" width="230"> |
 
-| TINY:BIT driving, lights on | TINY:BIT obstacle stop |
-|---|---|
-| <img src="docs/images/master-12-tinybit-forward.png" alt="TINY:BIT forward" width="230"> | <img src="docs/images/master-13-tinybit-obstacle.png" alt="TINY:BIT obstacle" width="230"> |
-
-| Wrong robot type on that number |
-|---|
-| <img src="docs/images/master-9-wrong-robot.png" alt="Wrong robot" width="230"> |
+| TINY:BIT driving, lights on | TINY:BIT obstacle stop | Wrong robot type on that number |
+|---|---|---|
+| <img src="docs/images/master-12-tinybit-forward.png" alt="TINY:BIT forward" width="230"> | <img src="docs/images/master-13-tinybit-obstacle.png" alt="TINY:BIT obstacle" width="230"> | <img src="docs/images/master-9-wrong-robot.png" alt="Wrong robot" width="230"> |
 
 > These images are previews rendered from the drawing code in `controller_master_arcadebit.ts` by `tools/render_master_ui.py`. They use the 160×120 screen and the MakeCode Arcade default palette, shown 4× larger. The real ARCADE:BIT uses Arcade's pixel font. See [docs/images/README.md](docs/images/README.md).
 
