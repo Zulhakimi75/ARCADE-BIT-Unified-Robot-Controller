@@ -47,20 +47,17 @@ Remote-controlled battle robots built with BBC micro:bit V2 and Cytron boards.
 |---|
 | ![Wrong robot](docs/images/master-9-wrong-robot.png) |
 
-> These images are previews rendered from the drawing code in `src/controller/controller_master_arcadebit.ts` by `tools/render_master_ui.py`. They use the 160×120 screen and the MakeCode Arcade default palette, shown 4× larger. The real ARCADE:BIT uses Arcade's pixel font. See [docs/images/README.md](docs/images/README.md).
+> These images are previews rendered from the drawing code in `controller_master_arcadebit.ts` by `tools/render_master_ui.py`. They use the 160×120 screen and the MakeCode Arcade default palette, shown 4× larger. The real ARCADE:BIT uses Arcade's pixel font. See [docs/images/README.md](docs/images/README.md).
 
 ## Repository layout
 
 ```
-src/
-  controller/
-    controller_master_arcadebit.ts → every ARCADE:BIT            (MakeCode Arcade)
-  robots/
-    robot_rekabit.ts               → micro:bit in a REKA:BIT     (MakeCode for micro:bit)
-    robot_sumobit.ts               → micro:bit in a SUMO:BIT     (MakeCode for micro:bit)
-    robot_motionbit.ts             → micro:bit in a MOTION:BIT   (MakeCode for micro:bit)
-  legacy/
-    pair1/, pair2/                 → the original REKA:BIT-only pair programs
+controller_master_arcadebit.ts → every ARCADE:BIT            (MakeCode Arcade)
+robot_rekabit.ts               → micro:bit in a REKA:BIT     (MakeCode for micro:bit)
+robot_sumobit.ts               → micro:bit in a SUMO:BIT     (MakeCode for micro:bit)
+robot_motionbit.ts             → micro:bit in a MOTION:BIT   (MakeCode for micro:bit)
+legacy/
+  pair1/, pair2/               → the original REKA:BIT-only pair programs
 docs/
   TUTORIAL.md          step-by-step build and upload guide
   SOFTWARE.md          the two MakeCode editors and their extensions
@@ -77,10 +74,10 @@ tools/
 
 | Device | Editor | Extension | File |
 |---|---|---|---|
-| ARCADE:BIT (controller) | [MakeCode Arcade](https://arcade.makecode.com) | `radio` | `src/controller/controller_master_arcadebit.ts` |
-| REKA:BIT robot | [MakeCode for micro:bit](https://makecode.microbit.org) | `rekabit` | `src/robots/robot_rekabit.ts` |
-| SUMO:BIT robot | MakeCode for micro:bit | `sumobit` | `src/robots/robot_sumobit.ts` |
-| MOTION:BIT robot | MakeCode for micro:bit | `motionbit` | `src/robots/robot_motionbit.ts` |
+| ARCADE:BIT (controller) | [MakeCode Arcade](https://arcade.makecode.com) | `radio` | [`controller_master_arcadebit.ts`](controller_master_arcadebit.ts) |
+| REKA:BIT robot | [MakeCode for micro:bit](https://makecode.microbit.org) | `rekabit` | [`robot_rekabit.ts`](robot_rekabit.ts) |
+| SUMO:BIT robot | MakeCode for micro:bit | `sumobit` | [`robot_sumobit.ts`](robot_sumobit.ts) |
+| MOTION:BIT robot | MakeCode for micro:bit | `motionbit` | [`robot_motionbit.ts`](robot_motionbit.ts) |
 
 The controller and the robots run in **different editors**, because each robot board needs its own MakeCode extension. They all use the micro:bit radio and the same message format, so they can talk to each other. See [docs/SOFTWARE.md](docs/SOFTWARE.md).
 
@@ -113,7 +110,7 @@ The full walkthrough is in **[docs/TUTORIAL.md](docs/TUTORIAL.md)**.
 
 ## Original REKA:BIT pair version
 
-The first version of this project used two fixed controller and robot pairs, both REKA:BIT, on radio groups 42 and 43. Those programs are kept in [`src/legacy/`](src/legacy/), with their notes in [docs/legacy/](docs/legacy/). They don't work with the master controller.
+The first version of this project used two fixed controller and robot pairs, both REKA:BIT, on radio groups 42 and 43. Those programs are kept in [`legacy/`](legacy/), with their notes in [docs/legacy/](docs/legacy/). They don't work with the master controller.
 
 ## License
 

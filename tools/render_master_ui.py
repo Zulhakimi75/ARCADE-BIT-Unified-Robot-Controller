@@ -1,6 +1,6 @@
 """Render previews of the master controller screens.
 
-Mirrors the drawing code in src/controller/controller_master_arcadebit.ts:
+Mirrors the drawing code in controller_master_arcadebit.ts:
 160x120 screen, MakeCode Arcade default palette, shown 4x larger.
 Arcade fonts are 6 px per character; a monospace TTF stands in for them.
 """
