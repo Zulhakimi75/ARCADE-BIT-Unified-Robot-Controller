@@ -45,7 +45,7 @@ Remote-controlled battle robots built with BBC micro:bit V2 and Cytron boards.
 
 | Wrong robot type on that number |
 |---|
-| ![Wrong robot](docs/images/master-9-wrong-robot.png) |
+| <img src="docs/images/master-9-wrong-robot.png" alt="Wrong robot" width="230"> |
 
 > These images are previews rendered from the drawing code in `controller_master_arcadebit.ts` by `tools/render_master_ui.py`. They use the 160×120 screen and the MakeCode Arcade default palette, shown 4× larger. The real ARCADE:BIT uses Arcade's pixel font. See [docs/images/README.md](docs/images/README.md).
 
@@ -56,8 +56,15 @@ controller_master_arcadebit.ts → every ARCADE:BIT            (MakeCode Arcade)
 robot_rekabit.ts               → micro:bit in a REKA:BIT     (MakeCode for micro:bit)
 robot_sumobit.ts               → micro:bit in a SUMO:BIT     (MakeCode for micro:bit)
 robot_motionbit.ts             → micro:bit in a MOTION:BIT   (MakeCode for micro:bit)
-legacy/
-  pair1/, pair2/               → the original REKA:BIT-only pair programs
+src/
+  controller/
+    controller_master_arcadebit.ts   (same file as the one at the top)
+  robots/
+    robot_rekabit.ts                 (same file as the one at the top)
+    robot_sumobit.ts                 (same file as the one at the top)
+    robot_motionbit.ts               (same file as the one at the top)
+  legacy/
+    pair1/, pair2/                   → the original REKA:BIT-only pair programs
 docs/
   TUTORIAL.md          step-by-step build and upload guide
   SOFTWARE.md          the two MakeCode editors and their extensions
@@ -68,7 +75,10 @@ docs/
   legacy/              docs for the original pair programs
 tools/
   render_master_ui.py  makes the screen preview images
+  sync_src.py          copies the programs in src/ to the top of the repo
 ```
+
+The four programs are kept in **two places**: at the top of the repo, so they're easy to find and open, and in `src/`, next to the legacy programs. Both copies are the same. If you change a program, edit it in `src/` and run `python3 tools/sync_src.py` to update the copy at the top, or copy the file across by hand.
 
 ## Software at a glance
 
@@ -110,7 +120,7 @@ The full walkthrough is in **[docs/TUTORIAL.md](docs/TUTORIAL.md)**.
 
 ## Original REKA:BIT pair version
 
-The first version of this project used two fixed controller and robot pairs, both REKA:BIT, on radio groups 42 and 43. Those programs are kept in [`legacy/`](legacy/), with their notes in [docs/legacy/](docs/legacy/). They don't work with the master controller.
+The first version of this project used two fixed controller and robot pairs, both REKA:BIT, on radio groups 42 and 43. Those programs are kept in [`src/legacy/`](src/legacy/), with their notes in [docs/legacy/](docs/legacy/). They don't work with the master controller.
 
 ## License
 
