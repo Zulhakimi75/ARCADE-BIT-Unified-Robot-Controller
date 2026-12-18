@@ -37,8 +37,8 @@ class Scr:
             self.d.text((x * S + i * 6 * S + 1, top), ch, fill=PAL[c], font=f)
 
 
-TYPE_NAMES = ["", "SUMO:BIT", "REKA:BIT", "MOTION:BIT"]
-LETTER = ["", "S", "R", "M"]
+TYPE_NAMES = ["", "SUMO:BIT", "REKA:BIT", "MOTION:BIT", "TINY:BIT"]
+LETTER = ["", "S", "R", "M", "T"]
 DRIVE_NAMES = ["STOP", "FORWARD", "REVERSE", "SPIN LEFT", "SPIN RIGHT",
                "FWD-LEFT", "FWD-RIGHT", "REV-LEFT", "REV-RIGHT",
                "SLIDE LEFT", "SLIDE RIGHT", "DIAG F-L", "DIAG F-R", "DIAG B-L", "DIAG B-R"]
@@ -64,11 +64,11 @@ def type_screen(sel):
     t = Scr()
     header(t, "MASTER CONTROLLER")
     t.print("SELECT ROBOT", 8, 24, 11, 5)
-    for k in range(1, 4):
-        y = 34 + (k - 1) * 20
+    for k in range(1, 5):
+        y = 31 + (k - 1) * 17
         s = k == sel
         if s:
-            t.fillRect(6, y - 3, 148, 15, 5)
+            t.fillRect(6, y - 3, 148, 13, 5)
         t.print(("> " if s else "  ") + TYPE_NAMES[k], 12, y, 15 if s else 1, 8)
     footer(t, "UP/DOWN choose  A: next")
     return t
@@ -93,7 +93,7 @@ def badge(t, x, y, w, text, bg, fg):
 
 
 def drive_screen(rt, n, drive, speed, link="link", dist=None,
-                 claw_open=False, strafe=False, signal=4, banner=None, blink=True):
+                 claw_open=False, strafe=False, lights_on=False, signal=4, banner=None, blink=True):
     """dist: cm, 255 = far, None = no sensor; banner: reset/edge"""
     t = Scr()
     linked = link == "link"
@@ -128,6 +128,8 @@ def drive_screen(rt, n, drive, speed, link="link", dist=None,
         t.fillRect(4, 84, 70, 13, 2); t.print("RESET!", 8, 87, 1, 8)
     elif banner == "edge":
         t.fillRect(4, 84, 70, 13, 4); t.print("EDGE!", 8, 87, 15, 8)
+    elif banner == "obstacle":
+        t.fillRect(4, 84, 70, 13, 2 if blink else 4); t.print("OBSTACLE!", 6, 87, 15, 5)
     elif drive == 15:
         t.fillRect(4, 84, 70, 13, 2 if blink else 4); t.print("ATTACK!", 8, 87, 1, 8)
     else:
@@ -152,6 +154,15 @@ def drive_screen(rt, n, drive, speed, link="link", dist=None,
     elif rt == 3:
         t.print("MODE", 80, 52, 11, 5)
         badge(t, 80, 60, 48, "STRAFE" if strafe else "TANK", 9 if strafe else 11, 15)
+    elif rt == 4:
+        d = "--"
+        if linked and dist is not None:
+            d = "far" if dist >= 255 else "%dcm" % dist
+        t.print("DISTANCE", 80, 52, 11, 5)
+        t.print(d, 80, 60, 1, 8)
+        on = linked and lights_on
+        t.print("LIGHTS", 80, 74, 11, 5)
+        badge(t, 80, 81, 44, "ON" if on else "OFF", 5 if on else 11, 15)
     else:
         atk = linked and drive == 15
         t.print("MODE", 80, 52, 11, 5)
@@ -161,6 +172,8 @@ def drive_screen(rt, n, drive, speed, link="link", dist=None,
         footer(t, "A:+10 B:-10 A+B:mode")
     elif rt == 2:
         footer(t, "A:+10 B:-10 A+B:claw")
+    elif rt == 4:
+        footer(t, "A:+10 B:-10 A+B:lights")
     else:
         footer(t, "A:+10 B:-10 hold A+B:atk")
     return t
@@ -178,6 +191,8 @@ shots = {
     "master-9-wrong-robot.png": drive_screen(1, 3, 0, 50, link="wrong"),
     "master-10-sumobit-attack.png": drive_screen(1, 1, 15, 70, signal=4),
     "master-11-robot-reset.png": drive_screen(2, 1, 0, 50, dist=40, banner="reset", signal=1),
+    "master-12-tinybit-forward.png": drive_screen(4, 1, 1, 70, dist=48, lights_on=True, signal=4),
+    "master-13-tinybit-obstacle.png": drive_screen(4, 1, 1, 70, dist=6, banner="obstacle", signal=4),
 }
 for name, scr in shots.items():
     scr.im.save(out + "/" + name)

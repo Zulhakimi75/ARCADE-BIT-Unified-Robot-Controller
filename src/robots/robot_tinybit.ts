@@ -1,0 +1,229 @@
+// =====================================================================
+//  TINY:BIT ROBOT  (micro:bit V2 + Cytron TINY:BIT smart robot car)  - for MASTER CONTROLLER
+//  Editor : https://makecode.microbit.org -> New Project -> JavaScript tab
+//  Needs  : Extensions -> search or paste "https://github.com/YahboomTechnology/Tiny-bitLib" -> add it
+//           (TINY:BIT is built by Yahboom and sold by Cytron; it has no "tinybit"
+//           keyword in the MakeCode search box yet, so add it by its GitHub URL.)
+//
+//  ROBOT_NUMBER: give every TINY:BIT its own number (1-9).
+//    The robot shows "T<number>" at boot. Pick the same number on the
+//    controller. Radio group = 40 + ROBOT_NUMBER.
+//
+//  MOTORS: driven over I2C to the car's onboard motor chip (Tinybit.car_sport),
+//    not direct GPIO, so there is no SWAP_SIDES/INVERT here - if a side spins
+//    the wrong way, swap that motor's two wires at the terminal instead.
+//
+//  ULTRASONIC (the car's built-in sensor): TRIG = P16, ECHO = P15 (fixed by
+//    the board). The distance is shown on the controller. While driving
+//    FORWARD or a forward curve, the car brakes itself and ignores forward
+//    drive commands once something is within SAFE_DISTANCE - it only stops
+//    the forward motion, so BACK / SPIN still work to back away. The
+//    controller flashes OBSTACLE! while this is active. No sensor? set
+//    ULTRASONIC = false.
+//
+//  HEADLIGHTS (onboard RGB): A + B on the controller toggles the car's
+//    front lights white / off.
+//
+//  WHEEL TEST (wheels off the ground):  A = left side   B = right side
+// =====================================================================
+
+const ROBOT_NUMBER = 1
+const ROBOT_TYPE = 4               // 4 = TINY:BIT (don't change)
+
+const FAILSAFE_MS = 700            // stop if the controller goes quiet this long
+const TURN_RATIO = 0.35
+const TEST_SPEED = 150
+
+// ---- ultrasonic / obstacle stop ----
+const ULTRASONIC = true
+const TRIG_PIN = DigitalPin.P16
+const ECHO_PIN = DigitalPin.P15
+const SAFE_DISTANCE = 10            // cm: forward motion is cut below this
+
+// ---- headlights ----
+const LIGHT_CMD = 30000
+
+// ---- radio codes (must match controller) ----
+const STATUS_BASE = 1000000000
+const NA = 999
+const F_BOOT = 8, F_OBSTACLE = 16, F_LIGHT_ON = 32
+const BOOT_FLAG_MS = 4000          // "just booted" is reported this long after power-on
+
+// Drive codes (must match controller)
+const STOP = 0, FWD = 1, BACK = 2, LEFT = 3, RIGHT = 4
+const FWD_L = 5, FWD_R = 6, BACK_L = 7, BACK_R = 8
+const SLIDE_L = 9, SLIDE_R = 10
+const DIAG_FL = 11, DIAG_FR = 12, DIAG_BL = 13, DIAG_BR = 14
+
+radio.setGroup(ROBOT_TYPE * 10 + ROBOT_NUMBER)
+radio.setTransmitPower(7)          // strongest signal
+
+let lastPacket = -100000
+let lastDist = -100000
+let curDrive = -1
+let curSpeed = -1
+let failsafeActive = true
+
+let distCm = NA
+let obstacleActive = false
+
+let lightsOn = false
+let lastLightSeq = -1
+
+// micro:bit V2 = 58, V1 = 39 (same as the ultrasonic extension)
+let US_DIV = 58
+if (control.hardwareVersion() == "1") US_DIV = 39
+
+// ---------- motors ----------
+function tank(left: number, right: number) {
+    Tinybit.car_sport(
+        Math.round(Math.constrain(left, -255, 255)),
+        Math.round(Math.constrain(right, -255, 255))
+    )
+}
+
+function isForward(d: number): boolean {
+    return d == FWD || d == FWD_L || d == FWD_R
+}
+
+function apply(drive: number, pct: number) {
+    const s = Math.round(pct * 255 / 100)
+    const k = s * TURN_RATIO
+    // strafe / diagonal codes don't apply to a 2-wheel car: fall back to the
+    // nearest tank move
+    if (drive == SLIDE_L) drive = LEFT
+    else if (drive == SLIDE_R) drive = RIGHT
+    else if (drive == DIAG_FL) drive = FWD_L
+    else if (drive == DIAG_FR) drive = FWD_R
+    else if (drive == DIAG_BL) drive = BACK_L
+    else if (drive == DIAG_BR) drive = BACK_R
+
+    if (s == 0 || drive == STOP || drive > BACK_R) { tank(0, 0); basic.showIcon(IconNames.SmallSquare, 0); return }
+    if (drive == FWD) { tank(s, s); images.arrowImage(ArrowNames.North).showImage(0, 0) }
+    else if (drive == BACK) { tank(-s, -s); images.arrowImage(ArrowNames.South).showImage(0, 0) }
+    else if (drive == LEFT) { tank(-s, s); images.arrowImage(ArrowNames.West).showImage(0, 0) }
+    else if (drive == RIGHT) { tank(s, -s); images.arrowImage(ArrowNames.East).showImage(0, 0) }
+    else if (drive == FWD_L) { tank(k, s); images.arrowImage(ArrowNames.NorthWest).showImage(0, 0) }
+    else if (drive == FWD_R) { tank(s, k); images.arrowImage(ArrowNames.NorthEast).showImage(0, 0) }
+    else if (drive == BACK_L) { tank(-k, -s); images.arrowImage(ArrowNames.SouthWest).showImage(0, 0) }
+    else if (drive == BACK_R) { tank(-s, -k); images.arrowImage(ArrowNames.SouthEast).showImage(0, 0) }
+}
+
+// ---------- obstacle-aware motor update: run whenever drive, speed or
+// distance changes ----------
+function updateMotors() {
+    if (ULTRASONIC && isForward(curDrive) && distCm <= SAFE_DISTANCE) {
+        if (!obstacleActive) {
+            obstacleActive = true
+            tank(0, 0)
+            basic.showIcon(IconNames.Square, 0)
+        }
+    } else {
+        obstacleActive = false
+        apply(curDrive, curSpeed)
+    }
+}
+
+// ---------- headlights ----------
+function setLights(on: boolean) {
+    lightsOn = on
+    Tinybit.RGB_Car_Big2(on ? 255 : 0, on ? 255 : 0, on ? 255 : 0)
+}
+
+// ---------- ultrasonic: distance in cm (255 = no echo) ----------
+function readDistance(): number {
+    pins.setPull(TRIG_PIN, PinPullMode.PullNone)
+    pins.digitalWritePin(TRIG_PIN, 0)
+    control.waitMicros(2)
+    pins.digitalWritePin(TRIG_PIN, 1)
+    control.waitMicros(10)
+    pins.digitalWritePin(TRIG_PIN, 0)
+    const pulse = pins.pulseIn(ECHO_PIN, PulseValue.High, 255 * US_DIV + 20000)
+    const cm = Math.idiv(pulse, US_DIV)
+    if (pulse == 0 || cm < 2) return 255
+    return Math.min(cm, 254)
+}
+
+// ---------- status reply ----------
+function sendStatus() {
+    let f = 0
+    if (lightsOn) f += F_LIGHT_ON
+    if (obstacleActive) f += F_OBSTACLE
+    if (input.runningTime() < BOOT_FLAG_MS) f += F_BOOT
+    radio.sendNumber(STATUS_BASE + ROBOT_TYPE * 100000000 + distCm * 100 + f)
+}
+
+// ---------- radio ----------
+radio.onReceivedNumber(function (n) {
+    if (n >= STATUS_BASE) return                 // another robot's reply
+    if (n >= LIGHT_CMD && n < LIGHT_CMD + 10) {
+        const seq = n - LIGHT_CMD
+        if (seq != lastLightSeq) {                // ignore the repeated copy
+            lastLightSeq = seq
+            setLights(!lightsOn)
+        }
+        lastPacket = input.runningTime()
+        sendStatus()
+        return
+    }
+    const drive = Math.idiv(n, 1000)
+    const pct = n % 1000
+    if (drive < 0 || drive > 15 || pct > 100) return
+
+    lastPacket = input.runningTime()
+    failsafeActive = false
+    sendStatus()
+
+    if (drive != curDrive || pct != curSpeed) {
+        curDrive = drive
+        curSpeed = pct
+        updateMotors()
+    }
+})
+
+// ---------- failsafe + sensors ----------
+basic.forever(function () {
+    const now = input.runningTime()
+    if (!failsafeActive && now - lastPacket > FAILSAFE_MS) {
+        failsafeActive = true
+        curDrive = -1
+        curSpeed = -1
+        obstacleActive = false
+        tank(0, 0)
+        basic.showIcon(IconNames.No, 0)
+    }
+
+    if (ULTRASONIC && now - lastDist > 100) {
+        lastDist = now
+        const wasBlocked = obstacleActive
+        distCm = readDistance()
+        if (!failsafeActive && isForward(curDrive) && (distCm <= SAFE_DISTANCE) != wasBlocked) {
+            updateMotors()
+        }
+    }
+    basic.pause(20)
+})
+
+// ---------- wheel test ----------
+input.onButtonPressed(Button.A, function () {
+    basic.showString("L", 0)
+    tank(TEST_SPEED, 0)
+    basic.pause(1000)
+    tank(0, 0)
+    curDrive = -1
+    basic.showIcon(IconNames.No, 0)
+})
+input.onButtonPressed(Button.B, function () {
+    basic.showString("R", 0)
+    tank(0, TEST_SPEED)
+    basic.pause(1000)
+    tank(0, 0)
+    curDrive = -1
+    basic.showIcon(IconNames.No, 0)
+})
+
+// ---------- start-up ----------
+tank(0, 0)
+setLights(false)
+basic.showString("T" + ROBOT_NUMBER)     // shows its number, e.g. T1
+basic.showIcon(IconNames.No, 0)

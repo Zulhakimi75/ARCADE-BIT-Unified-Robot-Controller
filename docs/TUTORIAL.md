@@ -1,6 +1,6 @@
 # Step-by-Step Tutorial
 
-Build a robot (REKA:BIT, SUMO:BIT or MOTION:BIT) and drive it from an ARCADE:BIT running the **master controller**.
+Build a robot (REKA:BIT, SUMO:BIT, MOTION:BIT or TINY:BIT) and drive it from an ARCADE:BIT running the **master controller**.
 
 > Do one robot completely (steps 1–7), then repeat steps 2–5 for every other robot. Every ARCADE:BIT gets the **same** controller program.
 
@@ -9,16 +9,16 @@ Build a robot (REKA:BIT, SUMO:BIT or MOTION:BIT) and drive it from an ARCADE:BIT
 ## Step 1: Gather the parts
 
 For each robot:
-- 1 × micro:bit **V2**
-- 1 × robot board: Cytron **REKA:BIT**, **SUMO:BIT** or **MOTION:BIT**, with its battery pack
-- the motors and wheels for that board (see [HARDWARE_WIRING.md](HARDWARE_WIRING.md))
+- 1 × micro:bit **V2** (not needed for TINY:BIT if it already came with one)
+- 1 × robot board: Cytron **REKA:BIT**, **SUMO:BIT**, **MOTION:BIT** or **TINY:BIT**, with its battery pack (TINY:BIT comes as a complete pre-wired car)
+- the motors and wheels for that board (see [HARDWARE_WIRING.md](HARDWARE_WIRING.md)) - not needed for TINY:BIT
 - REKA:BIT with a claw: 1 × RC servo for the claw, and optionally an HC-SR04-style ultrasonic sensor
 
 For each controller:
 - 1 × micro:bit **V2** (ARCADE:BIT needs V2)
 - 1 × Cytron **ARCADE:BIT**
 
-Label the micro:bits with tape, for example **R1**, **S1**, **M1** and **C1**, so you flash the right program onto each one.
+Label the micro:bits with tape, for example **R1**, **S1**, **M1**, **T1** and **C1**, so you flash the right program onto each one.
 
 ## Step 2: Wire the motors
 
@@ -27,6 +27,7 @@ Label the micro:bits with tape, for example **R1**, **S1**, **M1** and **C1**, s
 | REKA:BIT | 4 motors, paired **by side**: M1 = front-left + rear-left, M2 = front-right + rear-right |
 | SUMO:BIT | 2 motors: left motor port = left wheel, right motor port = right wheel |
 | MOTION:BIT | 4 motors, one per port: M1 = front-left, M2 = front-right, M3 = rear-left, M4 = rear-right |
+| TINY:BIT | nothing to wire - it's a complete car; just plug the micro:bit into its socket |
 
 Diagrams and details are in [HARDWARE_WIRING.md](HARDWARE_WIRING.md).
 
@@ -40,6 +41,7 @@ Diagrams and details are in [HARDWARE_WIRING.md](HARDWARE_WIRING.md).
    | REKA:BIT | `rekabit` | `robot_rekabit.ts` |
    | SUMO:BIT | `sumobit` | `robot_sumobit.ts` |
    | MOTION:BIT | `motionbit` | `robot_motionbit.ts` |
+   | TINY:BIT | paste `https://github.com/YahboomTechnology/Tiny-bitLib` (no plain keyword finds it) | `robot_tinybit.ts` |
 
 3. Click the **JavaScript** tab, delete all the code, and paste the whole file.
 4. At the top, set **`ROBOT_NUMBER`** to a number from 1 to 9. Two robots **of the same type** must have different numbers. See [ROBOT_NUMBERS.md](ROBOT_NUMBERS.md).
@@ -54,14 +56,14 @@ Lift the robot so the wheels are off the ground, then use the buttons on the **r
 
 | Robot | A | B |
 |---|---|---|
-| REKA:BIT / SUMO:BIT | left side forward 1 s (`L`) | right side forward 1 s (`R`) |
+| REKA:BIT / SUMO:BIT / TINY:BIT | left side forward 1 s (`L`) | right side forward 1 s (`R`) |
 | MOTION:BIT | each wheel in turn: `1` FL, `2` FR, `3` RL, `4` RR | all wheels forward 1 s (`F`) |
 
 Every wheel must roll **forward**. If not, change the settings at the top of the robot file, download again and retest:
 
 | Wheel test result | Change |
 |---|---|
-| a side (or a wheel) rolls backward | set its `INVERT_…` flag to `true` (REKA/SUMO: `INVERT_LEFT` / `INVERT_RIGHT`; MOTION: `INV_FL`, `INV_FR`, `INV_RL`, `INV_RR`) |
+| a side (or a wheel) rolls backward | set its `INVERT_…` flag to `true` (REKA/SUMO: `INVERT_LEFT` / `INVERT_RIGHT`; MOTION: `INV_FL`, `INV_FR`, `INV_RL`, `INV_RR`); TINY:BIT has no such setting - swap that motor's two wires at the terminal instead |
 | REKA:BIT: A spins the right wheels | `SWAP_SIDES = true` |
 | MOTION:BIT: the wrong wheel spins for `1`–`4` | change the `FL` / `FR` / `RL` / `RR` lines to the right `M` ports |
 | REKA:BIT: front and rear on one side spin opposite | swap the wires of one motor on that side |
@@ -73,6 +75,13 @@ Every wheel must roll **forward**. If not, change the settings at the top of the
 1. Plug the claw servo into **S4**, the ultrasonic TRIG into **P12** and ECHO into **P2**. See [HARDWARE_WIRING.md](HARDWARE_WIRING.md#rekabit-claw-and-ultrasonic-sensor).
 2. Check `CLAW_OPEN` (45°) and `CLAW_CLOSED` (135°) suit your claw. Both must be angles the claw can **really reach**, or the servo stalls and can reset the robot.
 3. No ultrasonic sensor? Set `ULTRASONIC = false`.
+
+## Step 5b (TINY:BIT): ultrasonic obstacle stop
+
+TINY:BIT's ultrasonic sensor is built in and already wired (`TRIG = P16`, `ECHO = P15`), so there's nothing to connect. Just check:
+
+1. `SAFE_DISTANCE` in `robot_tinybit.ts` (10 cm by default) is how close something has to be before the car brakes its own forward motion.
+2. No ultrasonic sensor fitted? Set `ULTRASONIC = false`.
 
 ## Step 6: Program the controller (MakeCode Arcade + radio)
 
@@ -111,6 +120,7 @@ The same `.hex` works on **every** ARCADE:BIT, so you can copy it to all your co
    - **REKA:BIT:** press **A + B** to open the claw. Hold something about 5 cm in front of the ultrasonic sensor, and the claw should close by itself. Press **A + B** again to open it and let go.
 
      ![Claw](images/master-5-rekabit-claw-open.png)
+   - **TINY:BIT:** drive **▲** forward towards an obstacle - within 10 cm the car should brake itself and the screen should flash **OBSTACLE!**, while **▼** and spinning still work. Press **A + B** to turn the headlights on and off.
    - **SUMO:BIT:** in the arena, **hold A + B**. The robot turns towards the opponent and charges, and the screen shows **ATTACK!**.
 
      ![Attack](images/master-10-sumobit-attack.png)
@@ -143,3 +153,5 @@ To drive a different robot, press the controller's **reset** button and pick aga
 | `EDGE_GUARD` | SUMO:BIT | true | automatic backing away from the ring edge |
 | `ACCEL` | SUMO:BIT | 9 | SUMO:BIT acceleration factor, 1–9 |
 | `MECANUM` | MOTION:BIT | true | `false` for normal wheels (STRAFE then acts like spin/curve) |
+| `SAFE_DISTANCE` | TINY:BIT | 10 cm | how close something has to be before forward drive is cut |
+| `ULTRASONIC` | TINY:BIT | true | `false` to turn the obstacle stop off entirely |

@@ -1,6 +1,6 @@
 // =====================================================================
 //  MASTER CONTROLLER  (micro:bit V2 + Cytron ARCADE:BIT)
-//  One controller program for SUMO:BIT, REKA:BIT and MOTION:BIT robots.
+//  One controller program for SUMO:BIT, REKA:BIT, MOTION:BIT and TINY:BIT robots.
 //
 //  Editor : https://arcade.makecode.com  -> New Project -> JavaScript tab
 //  Needs  : Extensions -> search "radio" -> add it
@@ -9,7 +9,7 @@
 //  START-UP
 //    1. Pick robot type   (UP/DOWN, A = next)
 //    2. Pick robot number (LEFT/RIGHT 1-9, A = go, B = back)
-//       Must match the number the robot shows at boot (S2, R1, M3 ...)
+//       Must match the number the robot shows at boot (S2, R1, M3, T1 ...)
 //    To pick another robot, press reset on the controller.
 //
 //  DRIVE
@@ -18,27 +18,31 @@
 //    A + B   SUMO:BIT  : hold = auto-attack (turns to the opponent and charges)
 //            REKA:BIT  : claw open / close (closes by itself when something is close)
 //            MOTION:BIT: switch TANK / STRAFE
+//            TINY:BIT  : headlights on / off
 //    A and B change the speed when you let go of them, and not at all when
 //    they were used together as A + B.
 //
 //  SCREEN
 //    signal bars + LINK / NO LINK / WRONG BOT, speed 0-100%,
 //    REKA:BIT distance + claw state, MOTION:BIT TANK/STRAFE, SUMO:BIT MANUAL/ATTACK,
-//    warnings: RESET!, EDGE!, ATTACK!
+//    TINY:BIT distance + LIGHTS state,
+//    warnings: RESET!, EDGE!, ATTACK!, OBSTACLE!
 //
 //  RADIO  (all numbers sent with radio.sendNumber)
-//    group = type*10 + number   (SUMO 11-19, REKA 21-29, MOTION 31-39)
+//    group = type*10 + number   (SUMO 11-19, REKA 21-29, MOTION 31-39, TINY 41-49)
 //    controller -> robot : drive*1000 + speed%            e.g. 1070
 //                          20000 + n  = claw toggle (n = 0-9, a repeat is ignored)
+//                          30000 + n  = TINY:BIT headlight toggle (n = 0-9, same idea)
 //    robot -> controller : 1 000 000 000 + type*100 000 000 + distanceCm*100 + flags
 //                          distance 255 = nothing in range, 999 = no sensor
-//                          flags: 1 edge, 2 claw open, 4 attacking, 8 just booted
+//                          flags: 1 edge, 2 claw open, 4 attacking, 8 just booted,
+//                                 16 TINY:BIT forward blocked by an obstacle, 32 TINY:BIT lights on
 // =====================================================================
 
 // ---------- robot types ----------
-const T_SUMO = 1, T_REKA = 2, T_MOTION = 3
-const TYPE_NAMES = ["", "SUMO:BIT", "REKA:BIT", "MOTION:BIT"]
-const TYPE_LETTER = ["", "S", "R", "M"]
+const T_SUMO = 1, T_REKA = 2, T_MOTION = 3, T_TINY = 4
+const TYPE_NAMES = ["", "SUMO:BIT", "REKA:BIT", "MOTION:BIT", "TINY:BIT"]
+const TYPE_LETTER = ["", "S", "R", "M", "T"]
 
 // ---------- settings ----------
 const SEND_MS = 100
@@ -49,9 +53,10 @@ const RESET_SHOW_MS = 3000
 
 // ---------- radio message codes (must match robots) ----------
 const CLAW_CMD = 20000
+const LIGHT_CMD = 30000
 const STATUS_BASE = 1000000000
 const NA = 999
-const F_EDGE = 1, F_CLAW_OPEN = 2, F_ATTACK = 4, F_BOOT = 8
+const F_EDGE = 1, F_CLAW_OPEN = 2, F_ATTACK = 4, F_BOOT = 8, F_OBSTACLE = 16, F_LIGHT_ON = 32
 
 // Drive codes (must match robots)
 const STOP = 0, FWD = 1, BACK = 2, LEFT = 3, RIGHT = 4
@@ -77,6 +82,7 @@ let strafe = false
 let aInCombo = false               // this press of A is part of an A + B combo
 let bInCombo = false               // this press of B is part of an A + B combo
 let clawSeq = randint(0, 9)
+let lightSeq = randint(0, 9)
 
 // from the robot
 let lastAck = -100000
@@ -105,10 +111,10 @@ function beep2(f1: number, f2: number, ms: number) {
 
 // ---------- menu buttons ----------
 controller.up.onEvent(ControllerButtonEvent.Pressed, () => {
-    if (uiScreen == SCR_TYPE) robotType = robotType == 1 ? 3 : robotType - 1
+    if (uiScreen == SCR_TYPE) robotType = robotType == 1 ? 4 : robotType - 1
 })
 controller.down.onEvent(ControllerButtonEvent.Pressed, () => {
-    if (uiScreen == SCR_TYPE) robotType = robotType == 3 ? 1 : robotType + 1
+    if (uiScreen == SCR_TYPE) robotType = robotType == 4 ? 1 : robotType + 1
 })
 controller.left.onEvent(ControllerButtonEvent.Pressed, () => {
     if (uiScreen == SCR_NUMBER) robotNumber = robotNumber == 1 ? 9 : robotNumber - 1
@@ -131,6 +137,11 @@ function startCombo() {
         radio.sendNumber(CLAW_CMD + clawSeq)   // sent twice in case one is lost;
         radio.sendNumber(CLAW_CMD + clawSeq)   // the robot ignores the repeat
         beep(660, 80)
+    } else if (robotType == T_TINY) {
+        lightSeq = (lightSeq + 1) % 10
+        radio.sendNumber(LIGHT_CMD + lightSeq) // sent twice in case one is lost;
+        radio.sendNumber(LIGHT_CMD + lightSeq) // the robot ignores the repeat
+        beep(784, 80)
     }
     // SUMO:BIT: auto-attack runs while both are held (see the send loop)
 }
@@ -290,11 +301,11 @@ function signalBars(): number {
 // ---------- screens ----------
 function drawTypeScreen(target: Image) {
     header(target, "MASTER CONTROLLER")
-    target.print("SELECT ROBOT", 8, 24, 11, image.font5)
-    for (let t = 1; t <= 3; t++) {
-        const y = 34 + (t - 1) * 20
+    target.print("SELECT ROBOT", 8, 22, 11, image.font5)
+    for (let t = 1; t <= 4; t++) {
+        const y = 31 + (t - 1) * 17
         const sel = t == robotType
-        if (sel) target.fillRect(6, y - 3, 148, 15, 5)
+        if (sel) target.fillRect(6, y - 3, 148, 13, 5)
         target.print((sel ? "> " : "  ") + TYPE_NAMES[t], 12, y, sel ? 15 : 1, image.font8)
     }
     footer(target, "UP/DOWN choose  A: next")
@@ -349,6 +360,9 @@ function drawDriveScreen(target: Image) {
     } else if (robotType == T_SUMO && now - lastEdge < EDGE_SHOW_MS) {
         target.fillRect(4, 84, 70, 13, 4)
         target.print("EDGE!", 8, 87, 15, image.font8)
+    } else if (robotType == T_TINY && linked && (flags & F_OBSTACLE) != 0) {
+        target.fillRect(4, 84, 70, 13, blink ? 2 : 4)
+        target.print("OBSTACLE!", 6, 87, 15, image.font5)
     } else if (drive == ATTACK) {
         target.fillRect(4, 84, 70, 13, blink ? 2 : 4)
         target.print("ATTACK!", 8, 87, 1, image.font8)
@@ -376,6 +390,14 @@ function drawDriveScreen(target: Image) {
     } else if (robotType == T_MOTION) {
         target.print("MODE", 80, 52, 11, image.font5)
         badge(target, 80, 60, 48, strafe ? "STRAFE" : "TANK", strafe ? 9 : 11, 15)
+    } else if (robotType == T_TINY) {
+        let d = "--"
+        if (linked && distCm != NA) d = distCm >= 255 ? "far" : distCm + "cm"
+        target.print("DISTANCE", 80, 52, 11, image.font5)
+        target.print(d, 80, 60, 1, image.font8)
+        const on = linked && (flags & F_LIGHT_ON) != 0
+        target.print("LIGHTS", 80, 74, 11, image.font5)
+        badge(target, 80, 81, 44, on ? "ON" : "OFF", on ? 5 : 11, 15)
     } else {
         const atk = linked && (flags & F_ATTACK) != 0
         target.print("MODE", 80, 52, 11, image.font5)
@@ -385,6 +407,7 @@ function drawDriveScreen(target: Image) {
     // ---- help line ----
     if (robotType == T_MOTION) footer(target, "A:+10 B:-10 A+B:mode")
     else if (robotType == T_REKA) footer(target, "A:+10 B:-10 A+B:claw")
+    else if (robotType == T_TINY) footer(target, "A:+10 B:-10 A+B:lights")
     else footer(target, "A:+10 B:-10 hold A+B:atk")
 }
 
