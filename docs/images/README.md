@@ -4,7 +4,7 @@
 
 | File | Shows |
 |---|---|
-| `master-1-select-robot.png` | start-up menu, SUMO:BIT selected |
+| `master-1-select-robot.png` | start-up menu, SUMO:BIT selected (4 robot types) |
 | `master-2-robot-number.png` | robot number screen, REKA:BIT number 2 |
 | `master-3-sumobit-forward.png` | SUMO:BIT S1 linked (4 signal bars), ▲ held, 70% |
 | `master-4-sumobit-edge.png` | SUMO:BIT S1 at 100%, edge guard fired (**EDGE!**) |
@@ -14,6 +14,8 @@
 | `master-9-wrong-robot.png` | SUMO:BIT S3 picked but another robot type answered: **WRONG BOT** |
 | `master-10-sumobit-attack.png` | SUMO:BIT S1 with A + B held: **ATTACK!** |
 | `master-11-robot-reset.png` | REKA:BIT R1 restarted while driving (power dip): **RESET!**, weak signal (1 bar) |
+| `master-12-tinybit-forward.png` | TINY:BIT T1, ▲ held, 70%, object far away (48 cm), headlights **ON** |
+| `master-13-tinybit-obstacle.png` | TINY:BIT T1, ▲ held, object at 6 cm: forward motion cut, **OBSTACLE!** |
 
 These are made by `tools/render_master_ui.py`, which redraws exactly what the controller's drawing code draws:
 

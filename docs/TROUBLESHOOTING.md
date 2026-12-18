@@ -10,6 +10,7 @@
 | micro:bit editor: `rekabit` / `MotorChannel` not found | REKA:BIT extension not added | Extensions → search `rekabit` |
 | micro:bit editor: `sumobit` / `SumobitMotorChannel` not found | SUMO:BIT extension not added | Extensions → search `sumobit` |
 | micro:bit editor: `motionbit` / `MotionBitMotorChannel` not found | MOTION:BIT extension not added | Extensions → search `motionbit` |
+| micro:bit editor: `Tinybit` not found | TINY:BIT extension not added | Extensions → paste `https://github.com/YahboomTechnology/Tiny-bitLib` (a plain `tinybit` search finds nothing) |
 | Robot code pasted into the Arcade editor (or the reverse) | wrong editor | robots → makecode.microbit.org; controller → arcade.makecode.com |
 
 ## Radio / link
@@ -69,6 +70,16 @@ Always do the **wheel test** first (wheels off the ground; buttons A and B on th
 | Keeps backing off in the middle of the arena (EDGE! all the time) | it was switched on while sitting on white or on a table. Switch it on while it's on the **black** surface |
 | Never reacts to the edge | check the edge sensors underneath aren't blocked or too high; check `EDGE_GUARD = true` |
 | You want full manual control | set `EDGE_GUARD = false` |
+
+## TINY:BIT ultrasonic obstacle stop and headlights
+
+| Problem | Fix |
+|---|---|
+| Car brakes on its own well before 10 cm, or never brakes at all | check nothing is covering the sensor on the front of the car; lower or raise `SAFE_DISTANCE` in `robot_tinybit.ts` |
+| Car won't drive forward at all | it's likely stuck seeing an obstacle: check the controller for **OBSTACLE!**, and check the sensor isn't blocked or aimed at something very close |
+| Car doesn't brake, controller shows `--` for distance | `ULTRASONIC` is set to `false`, or the `Tinybit` extension wasn't added |
+| A + B does nothing on TINY:BIT | make sure both the controller and robot run the current programs; the LIGHTS badge should change ON / OFF |
+| Motors don't respond at all, but the robot shows LINK | the `Tinybit` extension (I2C) didn't load, or the micro:bit isn't seated fully in the car's socket |
 
 ## Hardware
 

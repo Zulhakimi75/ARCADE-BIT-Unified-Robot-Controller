@@ -6,11 +6,12 @@
 |---|---|---|
 | 1 per robot + 1 per controller | BBC micro:bit **V2** | one in each robot and each controller |
 | 1 per controller | Cytron **ARCADE:BIT** | handheld controller with colour screen and buttons |
-| 1 per robot | Cytron **REKA:BIT**, **SUMO:BIT** or **MOTION:BIT** | robot motor driver |
+| 1 per robot | Cytron **REKA:BIT**, **SUMO:BIT**, **MOTION:BIT** or **TINY:BIT** | robot motor driver (TINY:BIT is a complete pre-wired car) |
 | 2 or 4 per robot | DC gear motors + wheels | see each board below |
-| 1 per robot | battery pack | REKA:BIT / MOTION:BIT: 4 × AA or 1 × 18650 (3.6–6 V input) · SUMO:BIT: 2S–6S LiPo (7–25 V input) |
+| 1 per robot | battery pack | REKA:BIT / MOTION:BIT: 4 × AA or 1 × 18650 (3.6–6 V input) · SUMO:BIT: 2S–6S LiPo (7–25 V input) · TINY:BIT: its own built-in Li-ion pack |
 | REKA:BIT claw | 1 × RC servo + claw | servo on **S4** |
 | REKA:BIT, optional | HC-SR04-style ultrasonic sensor | distance on the controller + auto-grab |
+| TINY:BIT | built-in ultrasonic sensor | fixed `TRIG = P16`, `ECHO = P15`; distance on the controller + obstacle stop |
 
 ---
 
@@ -87,18 +88,27 @@ REKA:BIT has only **two** DC motor channels. The two motors on **the same side**
 - Wired in a different order? Don't rewire; change the `FL` / `FR` / `RL` / `RR` lines in `robot_motionbit.ts`.
 - Normal (non-mecanum) wheels? Set `MECANUM = false`.
 
-## The wheel test## The wheel test (do this first, every time you rewire)
+## TINY:BIT: 2 motors, driven over I2C
+
+TINY:BIT is a complete, pre-wired robot car - there's nothing to wire up. Its two DC motors, ultrasonic sensor (`TRIG = P16`, `ECHO = P15`), tracking sensors (`P13`/`P14`) and RGB headlights (`P12`) are all built in; the micro:bit just plugs into the car's socket.
+
+The motors themselves aren't driven directly from micro:bit pins. The micro:bit talks over **I2C** to a small motor-driver chip built into the car, using `Tinybit.car_sport(left, right)` (signed speed, -255 to 255, per side). That's why there's no `SWAP_SIDES` or `INVERT_…` setting in `robot_tinybit.ts`: if a side runs backward, swap that motor's two wires at its terminal instead of changing a setting.
+
+- `SAFE_DISTANCE` (10 cm, in `robot_tinybit.ts`) sets how close something has to be before forward motion is cut. Set `ULTRASONIC = false` to turn this off entirely.
+- The obstacle stop only blocks **forward** drive codes; reversing and spinning always work, so you can still back out.
+
+## The wheel test (do this first, every time you rewire)
 
 Lift the robot so the wheels are off the ground.
 
 | Robot | A | B |
 |---|---|---|
-| REKA:BIT / SUMO:BIT | left side forward 1 s (`L`) | right side forward 1 s (`R`) |
+| REKA:BIT / SUMO:BIT / TINY:BIT | left side forward 1 s (`L`) | right side forward 1 s (`R`) |
 | MOTION:BIT | each wheel in turn: `1` FL, `2` FR, `3` RL, `4` RR | all wheels forward 1 s (`F`) |
 
 | What you see | Fix |
 |---|---|
-| a side / wheel spins **backward** | set its `INVERT_…` flag (`INV_…` on MOTION:BIT) to `true` |
+| a side / wheel spins **backward** | set its `INVERT_…` flag (`INV_…` on MOTION:BIT) to `true` - on TINY:BIT, swap that motor's two wires at the terminal instead, there's no `INVERT_…` setting |
 | REKA:BIT: A spins the **right** wheels | `SWAP_SIDES = true` |
 | MOTION:BIT: the wrong wheel spins for a number | fix the `FL` / `FR` / `RL` / `RR` port lines |
 | REKA:BIT: front and rear on the **same side** spin opposite | swap the two wires of **one** motor on that side |

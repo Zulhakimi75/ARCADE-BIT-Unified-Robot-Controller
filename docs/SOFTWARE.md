@@ -2,19 +2,19 @@
 
 This project uses **two Microsoft MakeCode editors**. The controller and each robot are separate micro:bits running separate programs, and they talk over the micro:bit's built-in radio.
 
-| | Controller (ARCADE:BIT) | REKA:BIT robot | SUMO:BIT robot | MOTION:BIT robot |
-|---|---|---|---|---|
-| Editor | **MakeCode Arcade**: https://arcade.makecode.com | **MakeCode for micro:bit**: https://makecode.microbit.org | MakeCode for micro:bit | MakeCode for micro:bit |
-| Extension | `radio` (optional: Cytron `pxt-arcadebit`) | `rekabit` | `sumobit` | `motionbit` |
-| Extension link | – | github.com/cytrontechnologies/pxt-rekabit | github.com/CytronTechnologies/pxt-sumobit | github.com/CytronTechnologies/pxt-motionbit |
-| Controls | colour screen, D-pad, A/B | 2 motor channels, LEDs | 2 motors, edge + opponent sensors, RGB LEDs | 4 motor channels, RGB LEDs |
-| Source file | `controller_master_arcadebit.ts` | `robot_rekabit.ts` | `robot_sumobit.ts` | `robot_motionbit.ts` |
-| micro:bit | **V2 required** | V1 or V2 | V2 (what we use) | V1 or V2 |
+| | Controller (ARCADE:BIT) | REKA:BIT robot | SUMO:BIT robot | MOTION:BIT robot | TINY:BIT robot |
+|---|---|---|---|---|---|
+| Editor | **MakeCode Arcade**: https://arcade.makecode.com | **MakeCode for micro:bit**: https://makecode.microbit.org | MakeCode for micro:bit | MakeCode for micro:bit | MakeCode for micro:bit |
+| Extension | `radio` (optional: Cytron `pxt-arcadebit`) | `rekabit` | `sumobit` | `motionbit` | `Tinybit` (by GitHub URL) |
+| Extension link | – | github.com/cytrontechnologies/pxt-rekabit | github.com/CytronTechnologies/pxt-sumobit | github.com/CytronTechnologies/pxt-motionbit | github.com/YahboomTechnology/Tiny-bitLib |
+| Controls | colour screen, D-pad, A/B | 2 motor channels, LEDs | 2 motors, edge + opponent sensors, RGB LEDs | 4 motor channels, RGB LEDs | 2 motors (over I2C), ultrasonic, RGB headlights |
+| Source file | `controller_master_arcadebit.ts` | `robot_rekabit.ts` | `robot_sumobit.ts` | `robot_motionbit.ts` | `robot_tinybit.ts` |
+| micro:bit | **V2 required** | V1 or V2 | V2 (what we use) | V1 or V2 | V1 or V2 |
 
-## Why one controller but three robot programs?
+## Why one controller but four robot programs?
 
-- Each robot board has its **own** Cytron MakeCode extension, with its own motor blocks: `rekabit.runMotor`, `sumobit.setMotorsSpeed`, `motionbit.runMotor`. A micro:bit program is built for one board, so each board gets its own robot program.
-- The **controller** never touches a motor. It only sends drive codes and the speed over the radio, so a single program can drive all three boards.
+- Each robot board has its **own** MakeCode extension, with its own motor blocks: `rekabit.runMotor`, `sumobit.setMotorsSpeed`, `motionbit.runMotor`, `Tinybit.car_sport`. A micro:bit program is built for one board, so each board gets its own robot program.
+- The **controller** never touches a motor. It only sends drive codes and the speed over the radio, so a single program can drive all four boards.
 - All the robot programs use the **same radio message format** (see [HOW_IT_WORKS.md](HOW_IT_WORKS.md)) and reply with their **robot type**, so the controller can check it is talking to the robot you picked.
 
 ## Why two editors?
@@ -26,7 +26,7 @@ This project uses **two Microsoft MakeCode editors**. The controller and each ro
 ## 1. Robot programs (MakeCode for micro:bit)
 
 1. Open https://makecode.microbit.org and click **New Project**.
-2. Click **Extensions** and search for **`rekabit`**, **`sumobit`** or **`motionbit`**, depending on the board. Click its card.
+2. Click **Extensions**. For REKA:BIT, SUMO:BIT or MOTION:BIT, search for **`rekabit`**, **`sumobit`** or **`motionbit`** and click its card. For TINY:BIT, paste `https://github.com/YahboomTechnology/Tiny-bitLib` into the search box instead - it doesn't show up for a plain `tinybit` keyword search.
 3. Switch to the **JavaScript** tab, delete everything, and paste in the robot file.
 4. Set `ROBOT_NUMBER` at the top.
 5. Connect the micro:bit by USB, click **Download**, and copy the `.hex` file onto the `MICROBIT` drive (or use WebUSB "Connect device").

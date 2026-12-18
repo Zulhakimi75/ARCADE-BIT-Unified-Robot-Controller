@@ -1,16 +1,17 @@
 # ARCADE:BIT Unified Robot Controller
 
-One Cytron ARCADE:BIT master controller for **REKA:BIT**, **SUMO:BIT** and **MOTION:BIT** fighting robots.
+One Cytron ARCADE:BIT master controller for **REKA:BIT**, **SUMO:BIT**, **MOTION:BIT** fighting robots and the **TINY:BIT** smart robot car.
 
 Remote-controlled battle robots built with BBC micro:bit V2 and Cytron boards.
-**One controller program** runs on every **Cytron ARCADE:BIT** gamepad. At start-up you pick which robot to drive. It can be a **REKA:BIT**, a **SUMO:BIT** or a **MOTION:BIT**, and each robot has a number from 1 to 9. Several controllers can drive several robots in the same arena at the same time, including robots of the same type.
+**One controller program** runs on every **Cytron ARCADE:BIT** gamepad. At start-up you pick which robot to drive. It can be a **REKA:BIT**, a **SUMO:BIT**, a **MOTION:BIT** or a **TINY:BIT**, and each robot has a number from 1 to 9. Several controllers can drive several robots in the same arena at the same time, including robots of the same type.
 
 ```
   +----------------------+      micro:bit radio       +------------------------+
   | ARCADE:BIT           | --- drive + speed ------>  | REKA:BIT    R1 ... R9  |
   | (master controller)  |                            | SUMO:BIT    S1 ... S9  |
   | pick type + number   | <-- type, status --------- | MOTION:BIT  M1 ... M9  |
-  +----------------------+                            +------------------------+
+  +----------------------+                            | TINY:BIT    T1 ... T9  |
+                                                        +------------------------+
 ```
 
 | Pick a robot | Pick its number | Drive |
@@ -19,7 +20,7 @@ Remote-controlled battle robots built with BBC micro:bit V2 and Cytron boards.
 
 ## Features
 
-- **One controller program for all three boards.** Pick the robot type and robot number at start-up.
+- **One controller program for all four boards.** Pick the robot type and robot number at start-up.
 - **D-pad driving:** up and down drive forward and backward, left and right spin on the spot, and pressing two directions at once makes a curve.
 - **Speed from 0% to 100%:** **A** adds 10% and **B** takes away 10%. A 10-segment bar shows the speed, and at 0% the screen shows a red **STOPPED**.
 - **Signal-strength bars** next to **LINK / NO LINK / WRONG BOT**. *WRONG BOT* means a robot of another type answered on that number.
@@ -30,8 +31,9 @@ Remote-controlled battle robots built with BBC micro:bit V2 and Cytron boards.
 - **SUMO:BIT auto-attack:** hold **A + B**. The robot uses its five opponent sensors to turn towards the opponent and charge, and searches by spinning when it sees nothing.
 - **REKA:BIT claw:** **A + B** opens and closes the claw. While it's open, it **grabs by itself** when the ultrasonic sensor sees something within 8 cm. The controller shows the distance and whether the claw is OPEN or CLOSED.
 - **MOTION:BIT strafe mode:** press A + B to switch between **TANK** (spin) and **STRAFE** (slide sideways with mecanum wheels).
+- **TINY:BIT obstacle stop:** using its built-in ultrasonic sensor, the car brakes itself and ignores forward drive once something is within 10 cm (backing away and spinning still work). The controller shows the distance and flashes **OBSTACLE!**. **A + B** toggles the car's front headlights.
 - **Wheel test** on every robot's own micro:bit buttons, to check the wiring without the controller.
-- Each robot shows its type letter and number at boot, for example `R1`, `S2` or `M1`.
+- Each robot shows its type letter and number at boot, for example `R1`, `S2`, `M1` or `T1`.
 
 ## More screens
 
@@ -42,6 +44,10 @@ Remote-controlled battle robots built with BBC micro:bit V2 and Cytron boards.
 | Robot restarted (power dip) | MOTION:BIT strafe | No link, speed 0% |
 |---|---|---|
 | ![Reset](docs/images/master-11-robot-reset.png) | ![Strafe](docs/images/master-6-motionbit-strafe.png) | ![No link](docs/images/master-8-no-link-stopped.png) |
+
+| TINY:BIT driving, lights on | TINY:BIT obstacle stop |
+|---|---|
+| ![TINY:BIT forward](docs/images/master-12-tinybit-forward.png) | ![TINY:BIT obstacle](docs/images/master-13-tinybit-obstacle.png) |
 
 | Wrong robot type on that number |
 |---|
@@ -56,6 +62,7 @@ controller_master_arcadebit.ts → every ARCADE:BIT            (MakeCode Arcade)
 robot_rekabit.ts               → micro:bit in a REKA:BIT     (MakeCode for micro:bit)
 robot_sumobit.ts               → micro:bit in a SUMO:BIT     (MakeCode for micro:bit)
 robot_motionbit.ts             → micro:bit in a MOTION:BIT   (MakeCode for micro:bit)
+robot_tinybit.ts               → micro:bit in a TINY:BIT     (MakeCode for micro:bit)
 src/
   controller/
     controller_master_arcadebit.ts   (same file as the one at the top)
@@ -63,6 +70,7 @@ src/
     robot_rekabit.ts                 (same file as the one at the top)
     robot_sumobit.ts                 (same file as the one at the top)
     robot_motionbit.ts               (same file as the one at the top)
+    robot_tinybit.ts                 (same file as the one at the top)
   legacy/
     pair1/, pair2/                   → the original REKA:BIT-only pair programs
 docs/
@@ -88,16 +96,19 @@ The four programs are kept in **two places**: at the top of the repo, so they're
 | REKA:BIT robot | [MakeCode for micro:bit](https://makecode.microbit.org) | `rekabit` | [`robot_rekabit.ts`](robot_rekabit.ts) |
 | SUMO:BIT robot | MakeCode for micro:bit | `sumobit` | [`robot_sumobit.ts`](robot_sumobit.ts) |
 | MOTION:BIT robot | MakeCode for micro:bit | `motionbit` | [`robot_motionbit.ts`](robot_motionbit.ts) |
+| TINY:BIT robot | MakeCode for micro:bit | `https://github.com/YahboomTechnology/Tiny-bitLib` | [`robot_tinybit.ts`](robot_tinybit.ts) |
 
 The controller and the robots run in **different editors**, because each robot board needs its own MakeCode extension. They all use the micro:bit radio and the same message format, so they can talk to each other. See [docs/SOFTWARE.md](docs/SOFTWARE.md).
 
+TINY:BIT doesn't have its own Cytron-branded extension in the MakeCode search box (Cytron's TINY:BIT is built by Yahboom): add it by pasting its GitHub URL, `https://github.com/YahboomTechnology/Tiny-bitLib`, into Extensions -> search box instead of typing a keyword.
+
 ## Quick start
 
-1. Wire the motors. See [docs/HARDWARE_WIRING.md](docs/HARDWARE_WIRING.md).
+1. Wire the motors (REKA:BIT / SUMO:BIT / MOTION:BIT only - TINY:BIT comes pre-wired). See [docs/HARDWARE_WIRING.md](docs/HARDWARE_WIRING.md).
 2. Open the robot's file, set `ROBOT_NUMBER` (1–9) at the top, add the board's extension, and flash it.
-3. Run the wheel test with buttons **A** and **B** on the robot's micro:bit, and fix any `INVERT_…` settings it shows are needed.
+3. Run the wheel test with buttons **A** and **B** on the robot's micro:bit, and fix any `INVERT_…` settings it shows are needed (REKA:BIT / SUMO:BIT / MOTION:BIT - TINY:BIT has no `INVERT_…` settings, since its motors are driven over I2C; swap the two wires at the terminal instead if a side runs backwards).
 4. Flash `controller_master_arcadebit.ts` to the ARCADE:BIT from arcade.makecode.com, after adding the **radio** extension.
-5. Switch on the robot. It shows its code, for example `R1`. On the controller, pick **REKA:BIT**, then **1**, then press **A**. The screen should show **LINK**.
+5. Switch on the robot. It shows its code, for example `R1` or `T1`. On the controller, pick its type, then its number, then press **A**. The screen should show **LINK**.
 
 The full walkthrough is in **[docs/TUTORIAL.md](docs/TUTORIAL.md)**.
 
@@ -110,13 +121,13 @@ The full walkthrough is in **[docs/TUTORIAL.md](docs/TUTORIAL.md)**.
 | two directions | – | curve (MOTION:BIT STRAFE: diagonal slide) |
 | A | next / go | speed +10% (when you let go) |
 | B | back | speed −10% (when you let go) |
-| A + B together | – | SUMO:BIT: **hold** for auto-attack · REKA:BIT: claw open / close · MOTION:BIT: TANK / STRAFE |
+| A + B together | – | SUMO:BIT: **hold** for auto-attack · REKA:BIT: claw open / close · MOTION:BIT: TANK / STRAFE · TINY:BIT: headlights on / off |
 | reset button | – | start again and pick another robot |
 
-| Robot's own micro:bit | REKA:BIT / SUMO:BIT | MOTION:BIT |
-|---|---|---|
-| A | left side forward for 1 s | each wheel in turn: 1 = FL, 2 = FR, 3 = RL, 4 = RR |
-| B | right side forward for 1 s | all wheels forward for 1 s |
+| Robot's own micro:bit | REKA:BIT / SUMO:BIT | MOTION:BIT | TINY:BIT |
+|---|---|---|---|
+| A | left side forward for 1 s | each wheel in turn: 1 = FL, 2 = FR, 3 = RL, 4 = RR | left side forward for 1 s |
+| B | right side forward for 1 s | all wheels forward for 1 s | right side forward for 1 s |
 
 ## Original REKA:BIT pair version
 

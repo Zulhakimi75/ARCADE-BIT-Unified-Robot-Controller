@@ -44,6 +44,8 @@ Each robot converts the percentage to a motor value: `s = speed% × 255 / 100`. 
 
 **Claw (REKA:BIT):** `20000 + n` toggles the claw, where `n` is a number from 0 to 9 that goes up by one on every A + B press. The controller sends it twice in case one copy is lost. The robot ignores a copy whose `n` it has already seen, so one press never toggles twice.
 
+**Headlights (TINY:BIT):** `30000 + n` toggles the front RGB headlights, the same way and for the same reason as the claw message above (n = 0-9, a repeat is ignored).
+
 ### Robot → controller (a reply to every message)
 
 ```
@@ -52,13 +54,13 @@ status = 1 000 000 000 + type × 100 000 000 + distance × 100 + flags
 
 | Part | Values |
 |---|---|
-| `type` | 1 = SUMO:BIT, 2 = REKA:BIT, 3 = MOTION:BIT |
-| `distance` | REKA:BIT ultrasonic, in cm; `255` = nothing in range; `999` = no sensor |
-| `flags` | add up: `1` edge guard fired in the last 0.8 s · `2` claw open · `4` auto-attacking · `8` robot started less than 4 s ago |
+| `type` | 1 = SUMO:BIT, 2 = REKA:BIT, 3 = MOTION:BIT, 4 = TINY:BIT |
+| `distance` | REKA:BIT / TINY:BIT ultrasonic, in cm; `255` = nothing in range; `999` = no sensor |
+| `flags` | add up: `1` edge guard fired in the last 0.8 s · `2` claw open · `4` auto-attacking · `8` robot started less than 4 s ago · `16` TINY:BIT forward motion blocked by an obstacle · `32` TINY:BIT headlights on |
 
-Example: `1200002302` = REKA:BIT, 23 cm, claw open.
+Example: `1200002302` = REKA:BIT, 23 cm, claw open. `1400001016` = TINY:BIT, 10 cm, blocked by an obstacle.
 
-Drive and claw messages are always under 1 000 000 000, and status messages are always above it. So each side simply ignores the other kind, including messages from other controllers on the same group. Every number fits in the radio's 32-bit integer (the largest is about 1.3 × 10⁹).
+Drive, claw and headlight messages are always under 1 000 000 000, and status messages are always above it. So each side simply ignores the other kind, including messages from other controllers on the same group. Every number fits in the radio's 32-bit integer (the largest, for TINY:BIT, is about 1.4 × 10⁹).
 
 ## LINK, NO LINK, WRONG BOT and signal bars
 
@@ -124,6 +126,16 @@ The edge guard still works during the attack. The robot's RGB LEDs turn purple a
 
 ![Claw](images/master-5-rekabit-claw-open.png)
 
+## TINY:BIT obstacle stop and headlights
+
+- The ultrasonic sensor (fixed to `TRIG = P16`, `ECHO = P15` by the board) is read every 100 ms, and the distance is shown on the controller.
+- While the commanded drive is **FORWARD** or a forward curve, and the distance is at or below `SAFE_DISTANCE` (10 cm), the robot brakes itself and ignores that forward command - **BACK** and the spin/curve moves still work, so you can always back away or turn out of it.
+- The controller shows **OBSTACLE!** under the D-pad while this is active.
+- **A + B** toggles the car's front RGB headlights white / off. The controller shows **LIGHTS ON/OFF**.
+- TINY:BIT's motors are driven over I2C to the car's onboard motor chip, not direct GPIO, so there's no `SWAP_SIDES`/`INVERT_…` setting: if a side runs backwards, swap that motor's two wires at the terminal instead.
+
+![TINY:BIT forward](images/master-12-tinybit-forward.png) ![TINY:BIT obstacle](images/master-13-tinybit-obstacle.png)
+
 ## MOTION:BIT mecanum mixing
 
 With `x` = slide right (+), `y` = forward (+) and `r` = turn clockwise (+):
@@ -153,6 +165,6 @@ The four values are scaled so the largest is 1, then multiplied by the speed. **
 +---------------------------------------+
 ```
 
-Pressed directions light up yellow, and the centre square turns red when stopped (orange while auto-attacking). Under the speed, the screen depends on the robot: distance and claw **OPEN / CLOSED** on REKA:BIT, **TANK / STRAFE** on MOTION:BIT, and **MANUAL / ATTACK** on SUMO:BIT. Warnings (**RESET!**, **EDGE!**, **ATTACK!**) appear under the D-pad, in place of the move name.
+Pressed directions light up yellow, and the centre square turns red when stopped (orange while auto-attacking). Under the speed, the screen depends on the robot: distance and claw **OPEN / CLOSED** on REKA:BIT, **TANK / STRAFE** on MOTION:BIT, **MANUAL / ATTACK** on SUMO:BIT, and distance and **LIGHTS ON / OFF** on TINY:BIT. Warnings (**RESET!**, **EDGE!**, **ATTACK!**, **OBSTACLE!**) appear under the D-pad, in place of the move name.
 
 Arcade's fonts are 6 px per character, so a line of text can hold at most 26 characters within the 160 px width.

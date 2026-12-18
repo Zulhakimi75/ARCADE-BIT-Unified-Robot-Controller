@@ -12,6 +12,7 @@ FILES = {
     "src/robots/robot_rekabit.ts": "robot_rekabit.ts",
     "src/robots/robot_sumobit.ts": "robot_sumobit.ts",
     "src/robots/robot_motionbit.ts": "robot_motionbit.ts",
+    "src/robots/robot_tinybit.ts": "robot_tinybit.ts",
 }
 
 check_only = "--check" in sys.argv
