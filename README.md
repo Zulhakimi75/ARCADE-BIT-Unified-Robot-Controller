@@ -32,6 +32,7 @@ Remote-controlled battle robots built with BBC micro:bit V2 and Cytron boards.
 - **REKA:BIT claw:** **A + B** opens and closes the claw. While it's open, it **grabs by itself** when the ultrasonic sensor sees something within 8 cm. The controller shows the distance and whether the claw is OPEN or CLOSED.
 - **MOTION:BIT strafe mode:** press A + B to switch between **TANK** (spin) and **STRAFE** (slide sideways with mecanum wheels).
 - **TINY:BIT obstacle stop:** using its built-in ultrasonic sensor, the car brakes itself and ignores forward drive once something is within 10 cm (backing away and spinning still work). The controller shows the distance and flashes **OBSTACLE!**. **A + B** toggles the car's front headlights.
+- **TINY:BIT claps:** using its built-in mic, alongside normal radio driving - **1 clap** toggles the headlights (same as A + B), **2 claps** are a ~1.5 s emergency brake in any direction. The car's own buzzer beeps to confirm lights, claps, and the car being blocked / released by the obstacle or clap stop.
 - **Wheel test** on every robot's own micro:bit buttons, to check the wiring without the controller.
 - Each robot shows its type letter and number at boot, for example `R1`, `S2`, `M1` or `T1`.
 

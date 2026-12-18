@@ -56,9 +56,9 @@ status = 1 000 000 000 + type × 100 000 000 + distance × 100 + flags
 |---|---|
 | `type` | 1 = SUMO:BIT, 2 = REKA:BIT, 3 = MOTION:BIT, 4 = TINY:BIT |
 | `distance` | REKA:BIT / TINY:BIT ultrasonic, in cm; `255` = nothing in range; `999` = no sensor |
-| `flags` | add up: `1` edge guard fired in the last 0.8 s · `2` claw open · `4` auto-attacking · `8` robot started less than 4 s ago · `16` TINY:BIT forward motion blocked by an obstacle · `32` TINY:BIT headlights on |
+| `flags` | add up: `1` edge guard fired in the last 0.8 s · `2` claw open · `4` auto-attacking · `8` robot started less than 4 s ago · `16` TINY:BIT drive blocked (by an obstacle, or a double-clap brake) · `32` TINY:BIT headlights on |
 
-Example: `1200002302` = REKA:BIT, 23 cm, claw open. `1400001016` = TINY:BIT, 10 cm, blocked by an obstacle.
+Example: `1200002302` = REKA:BIT, 23 cm, claw open. `1400001016` = TINY:BIT, 10 cm, drive blocked (obstacle or clap brake).
 
 Drive, claw and headlight messages are always under 1 000 000 000, and status messages are always above it. So each side simply ignores the other kind, including messages from other controllers on the same group. Every number fits in the radio's 32-bit integer (the largest, for TINY:BIT, is about 1.4 × 10⁹).
 
@@ -126,7 +126,7 @@ The edge guard still works during the attack. The robot's RGB LEDs turn purple a
 
 ![Claw](images/master-5-rekabit-claw-open.png)
 
-## TINY:BIT obstacle stop and headlights
+## TINY:BIT obstacle stop, claps and headlights
 
 - The ultrasonic sensor (fixed to `TRIG = P16`, `ECHO = P15` by the board) is read every 100 ms, and the distance is shown on the controller.
 - While the commanded drive is **FORWARD** or a forward curve, and the distance is at or below `SAFE_DISTANCE` (10 cm), the robot brakes itself and ignores that forward command - **BACK** and the spin/curve moves still work, so you can always back away or turn out of it.
@@ -135,6 +135,29 @@ The edge guard still works during the attack. The robot's RGB LEDs turn purple a
 - TINY:BIT's motors are driven over I2C to the car's onboard motor chip, not direct GPIO, so there's no `SWAP_SIDES`/`INVERT_…` setting: if a side runs backwards, swap that motor's two wires at the terminal instead.
 
 <img src="images/master-12-tinybit-forward.png" alt="TINY:BIT forward" width="230"> <img src="images/master-13-tinybit-obstacle.png" alt="TINY:BIT obstacle" width="230">
+
+### Claps (the car's built-in mic, P1)
+
+This runs on the robot itself, alongside the normal radio driving - it doesn't need or go through the controller at all.
+
+- The mic is read continuously; a reading at or above `CLAP_THRESHOLD` (default 600 of 0-1023), at least `CLAP_REFRACTORY_MS` (150 ms) after the last one counted, is one clap.
+- `CLAP_GAP_MS` (500 ms) after the last clap with no new one, the car acts on how many it counted:
+  - **1 clap** → toggle the headlights, the same as A + B.
+  - **2 or more claps** → a `CLAP_STOP_MS` (1.5 s) brake: the car ignores every drive command, in **any** direction, until it passes, then picks back up whatever the controller is currently commanding.
+- A double-clap brake sets the same **drive-blocked** flag (`16`) as the ultrasonic obstacle stop, so the controller shows **OBSTACLE!** for this too - from the controller's side, both are "the car isn't doing what I'm asking right now."
+- The mic measures **loudness**, not words - it's a clap/loud-sound detector, not speech recognition. `CLAP_THRESHOLD` will almost certainly need tuning for your room (background noise, how hard you clap): raise it if it triggers on its own, lower it if claps aren't registering. No mic fitted, or don't want this? Set `CLAP_CONTROL = false`.
+
+### Buzzer feedback
+
+The car's own buzzer (the usual micro:bit speaker pin) gives a short beep to confirm things happening at the robot itself, separately from any beeps the controller makes:
+
+| Event | Tone |
+|---|---|
+| Headlights turned on | higher beep |
+| Headlights turned off | lower beep |
+| Double-clap brake engages | two low beeps |
+| Drive blocked (obstacle or clap brake) starts | one low tone |
+| Drive blocked ends, car resumes | one higher tone |
 
 ## MOTION:BIT mecanum mixing
 

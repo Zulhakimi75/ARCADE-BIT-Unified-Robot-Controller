@@ -12,6 +12,7 @@
 | REKA:BIT claw | 1 × RC servo + claw | servo on **S4** |
 | REKA:BIT, optional | HC-SR04-style ultrasonic sensor | distance on the controller + auto-grab |
 | TINY:BIT | built-in ultrasonic sensor | fixed `TRIG = P16`, `ECHO = P15`; distance on the controller + obstacle stop |
+| TINY:BIT | built-in mic + buzzer | mic on `P1` for clap commands; buzzer on the usual speaker pin for feedback beeps |
 
 ---
 
@@ -90,12 +91,14 @@ REKA:BIT has only **two** DC motor channels. The two motors on **the same side**
 
 ## TINY:BIT: 2 motors, driven over I2C
 
-TINY:BIT is a complete, pre-wired robot car - there's nothing to wire up. Its two DC motors, ultrasonic sensor (`TRIG = P16`, `ECHO = P15`), tracking sensors (`P13`/`P14`) and RGB headlights (`P12`) are all built in; the micro:bit just plugs into the car's socket.
+TINY:BIT is a complete, pre-wired robot car - there's nothing to wire up. Its two DC motors, ultrasonic sensor (`TRIG = P16`, `ECHO = P15`), tracking sensors (`P13`/`P14`), mic (`P1`) and RGB headlights (`P12`) are all built in; the micro:bit just plugs into the car's socket.
 
 The motors themselves aren't driven directly from micro:bit pins. The micro:bit talks over **I2C** to a small motor-driver chip built into the car, using `Tinybit.car_sport(left, right)` (signed speed, -255 to 255, per side). That's why there's no `SWAP_SIDES` or `INVERT_…` setting in `robot_tinybit.ts`: if a side runs backward, swap that motor's two wires at its terminal instead of changing a setting.
 
 - `SAFE_DISTANCE` (10 cm, in `robot_tinybit.ts`) sets how close something has to be before forward motion is cut. Set `ULTRASONIC = false` to turn this off entirely.
 - The obstacle stop only blocks **forward** drive codes; reversing and spinning always work, so you can still back out.
+- The mic (`P1`) just measures loudness, not speech - a clap or a sharp sound crosses `CLAP_THRESHOLD`, the same way it would for any clap-switch project. One clap toggles the headlights; two or more trigger a short brake in every direction. This runs on the robot itself and works alongside the controller, not instead of it. `CLAP_THRESHOLD` will need tuning per room; set `CLAP_CONTROL = false` to turn claps off entirely.
+- The buzzer (the usual micro:bit speaker pin) beeps to confirm headlight changes, claps, and the car being blocked/released.
 
 ## The wheel test (do this first, every time you rewire)
 

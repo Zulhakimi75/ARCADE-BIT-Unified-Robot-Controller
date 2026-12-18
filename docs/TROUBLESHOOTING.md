@@ -76,10 +76,21 @@ Always do the **wheel test** first (wheels off the ground; buttons A and B on th
 | Problem | Fix |
 |---|---|
 | Car brakes on its own well before 10 cm, or never brakes at all | check nothing is covering the sensor on the front of the car; lower or raise `SAFE_DISTANCE` in `robot_tinybit.ts` |
-| Car won't drive forward at all | it's likely stuck seeing an obstacle: check the controller for **OBSTACLE!**, and check the sensor isn't blocked or aimed at something very close |
+| Car won't drive forward at all | it's likely stuck seeing an obstacle (or a clap brake, see below): check the controller for **OBSTACLE!**, and check the sensor isn't blocked or aimed at something very close |
 | Car doesn't brake, controller shows `--` for distance | `ULTRASONIC` is set to `false`, or the `Tinybit` extension wasn't added |
 | A + B does nothing on TINY:BIT | make sure both the controller and robot run the current programs; the LIGHTS badge should change ON / OFF |
 | Motors don't respond at all, but the robot shows LINK | the `Tinybit` extension (I2C) didn't load, or the micro:bit isn't seated fully in the car's socket |
+
+## TINY:BIT claps and buzzer
+
+| Problem | Fix |
+|---|---|
+| Claps don't register at all | lower `CLAP_THRESHOLD` in `robot_tinybit.ts`; check `CLAP_CONTROL = true`; make sure you're clapping close to and in front of the car, not behind it |
+| Car reacts to normal talking, music, or background noise | raise `CLAP_THRESHOLD` |
+| One clap sometimes counts as two (lights flicker, or it brakes when you only clapped once) | raise `CLAP_REFRACTORY_MS` a little so the clap's own echo isn't counted as a second clap |
+| Car stays braked for longer than expected, or won't move after a double clap | it's normal for up to `CLAP_STOP_MS` (1.5 s by default); if it's stuck past that, check `failsafeActive` isn't also true (lost link) |
+| No beeps at all from the car | that's the car's own buzzer, separate from the controller's sound - check `music`/the buzzer works at all with a simple test program, and that the micro:bit is seated properly |
+| Don't want claps | set `CLAP_CONTROL = false` in `robot_tinybit.ts` |
 
 ## Hardware
 

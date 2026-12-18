@@ -24,6 +24,25 @@
 //  HEADLIGHTS (onboard RGB): A + B on the controller toggles the car's
 //    front lights white / off.
 //
+//  CLAPS (the car's built-in mic, on P1): this runs alongside the radio -
+//    the ARCADE:BIT is still driving the car, claps just layer a couple of
+//    hands-free extras on top.
+//      1 clap  = toggle the headlights, same as A + B
+//      2 claps = a ~1.5 s emergency brake (CLAP_STOP_MS): the car ignores
+//                every drive command, in any direction, until it passes.
+//                The controller flashes OBSTACLE! during this too - to the
+//                controller it's the same "car isn't doing what I'm asking"
+//                situation as the ultrasonic stop.
+//    The mic is just a loudness sensor, not speech recognition - it can't
+//    understand words, only loud, sharp sounds. CLAP_THRESHOLD almost
+//    certainly needs tuning for your room: too many false triggers ->
+//    raise it; claps not registering -> lower it. No mic, or don't want
+//    this? Set CLAP_CONTROL = false.
+//
+//  BUZZER (onboard, the usual micro:bit speaker pin): short beeps confirm
+//    what just happened - a change in the headlights, or the car being
+//    blocked / released by the obstacle or clap stop.
+//
 //  WHEEL TEST (wheels off the ground):  A = left side   B = right side
 // =====================================================================
 
@@ -42,6 +61,13 @@ const SAFE_DISTANCE = 10            // cm: forward motion is cut below this
 
 // ---- headlights ----
 const LIGHT_CMD = 30000
+
+// ---- claps (mic on P1) ----
+const CLAP_CONTROL = true
+const CLAP_THRESHOLD = 600          // 0-1023: a clap must push the mic reading at least this high - tune for your room
+const CLAP_REFRACTORY_MS = 150      // ignore further peaks for this long after a clap (so one clap's echo isn't counted twice)
+const CLAP_GAP_MS = 500             // wait this long after the last clap before acting on how many there were
+const CLAP_STOP_MS = 1500           // how long a double-clap brake lasts
 
 // ---- radio codes (must match controller) ----
 const STATUS_BASE = 1000000000
@@ -66,13 +92,22 @@ let failsafeActive = true
 
 let distCm = NA
 let obstacleActive = false
+let clapStopUntil = -100000
 
 let lightsOn = false
 let lastLightSeq = -1
 
+let clapCount = 0
+let lastClapAt = -100000
+
 // micro:bit V2 = 58, V1 = 39 (same as the ultrasonic extension)
 let US_DIV = 58
 if (control.hardwareVersion() == "1") US_DIV = 39
+
+// ---------- sound ----------
+function chirp(freq: number, ms: number) {
+    music.playTone(freq, ms)
+}
 
 // ---------- motors ----------
 function tank(left: number, right: number) {
@@ -109,16 +144,26 @@ function apply(drive: number, pct: number) {
     else if (drive == BACK_R) { tank(-s, -k); images.arrowImage(ArrowNames.SouthEast).showImage(0, 0) }
 }
 
-// ---------- obstacle-aware motor update: run whenever drive, speed or
-// distance changes ----------
+// ---------- is something currently forcing a stop? ----------
+function isBlocked(now: number): boolean {
+    if (now < clapStopUntil) return true                                           // double-clap brake
+    if (ULTRASONIC && isForward(curDrive) && distCm <= SAFE_DISTANCE) return true   // obstacle ahead
+    return false
+}
+
+// ---------- obstacle/clap-aware motor update: run whenever drive, speed,
+// distance or the clap brake changes ----------
 function updateMotors() {
-    if (ULTRASONIC && isForward(curDrive) && distCm <= SAFE_DISTANCE) {
+    const now = input.runningTime()
+    if (isBlocked(now)) {
         if (!obstacleActive) {
             obstacleActive = true
             tank(0, 0)
             basic.showIcon(IconNames.Square, 0)
+            chirp(392, 120)             // low "blocked" tone
         }
     } else {
+        if (obstacleActive) chirp(659, 80)   // higher "released" tone
         obstacleActive = false
         apply(curDrive, curSpeed)
     }
@@ -128,6 +173,7 @@ function updateMotors() {
 function setLights(on: boolean) {
     lightsOn = on
     Tinybit.RGB_Car_Big2(on ? 255 : 0, on ? 255 : 0, on ? 255 : 0)
+    chirp(on ? 1568 : 784, 60)
 }
 
 // ---------- ultrasonic: distance in cm (255 = no echo) ----------
@@ -142,6 +188,28 @@ function readDistance(): number {
     const cm = Math.idiv(pulse, US_DIV)
     if (pulse == 0 || cm < 2) return 255
     return Math.min(cm, 254)
+}
+
+// ---------- claps: count claps, then act once they stop coming ----------
+function pollClaps(now: number) {
+    if (!CLAP_CONTROL) return
+    const level = Tinybit.Voice_Sensor()
+    if (level >= CLAP_THRESHOLD && now - lastClapAt > CLAP_REFRACTORY_MS) {
+        clapCount += 1
+        lastClapAt = now
+    }
+    if (clapCount > 0 && now - lastClapAt > CLAP_GAP_MS) {
+        if (clapCount == 1) {
+            setLights(!lightsOn)
+        } else {
+            clapStopUntil = now + CLAP_STOP_MS
+            chirp(880, 80)
+            basic.pause(100)
+            chirp(880, 80)
+            updateMotors()          // stop right away, don't wait for the next tick
+        }
+        clapCount = 0
+    }
 }
 
 // ---------- status reply ----------
@@ -181,7 +249,7 @@ radio.onReceivedNumber(function (n) {
     }
 })
 
-// ---------- failsafe + sensors ----------
+// ---------- failsafe + sensors + claps ----------
 basic.forever(function () {
     const now = input.runningTime()
     if (!failsafeActive && now - lastPacket > FAILSAFE_MS) {
@@ -189,18 +257,23 @@ basic.forever(function () {
         curDrive = -1
         curSpeed = -1
         obstacleActive = false
+        clapStopUntil = -100000
         tank(0, 0)
         basic.showIcon(IconNames.No, 0)
     }
 
     if (ULTRASONIC && now - lastDist > 100) {
         lastDist = now
-        const wasBlocked = obstacleActive
         distCm = readDistance()
-        if (!failsafeActive && isForward(curDrive) && (distCm <= SAFE_DISTANCE) != wasBlocked) {
-            updateMotors()
-        }
     }
+
+    pollClaps(now)
+
+    // pick up any change in whether something is forcing a stop - an
+    // obstacle appearing/clearing, or a clap brake starting/ending - even
+    // when no new radio message has arrived to trigger it otherwise
+    if (!failsafeActive && isBlocked(now) != obstacleActive) updateMotors()
+
     basic.pause(20)
 })
 
