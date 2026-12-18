@@ -301,11 +301,10 @@ function signalBars(): number {
 // ---------- screens ----------
 function drawTypeScreen(target: Image) {
     header(target, "MASTER CONTROLLER")
-    target.print("SELECT ROBOT", 8, 22, 11, image.font5)
     for (let t = 1; t <= 4; t++) {
-        const y = 31 + (t - 1) * 17
+        const y = 26 + (t - 1) * 19
         const sel = t == robotType
-        if (sel) target.fillRect(6, y - 3, 148, 13, 5)
+        if (sel) target.fillRect(6, y - 3, 148, 15, 5)
         target.print((sel ? "> " : "  ") + TYPE_NAMES[t], 12, y, sel ? 15 : 1, image.font8)
     }
     footer(target, "UP/DOWN choose  A: next")
