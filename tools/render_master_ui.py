@@ -63,12 +63,11 @@ def pad(t, x, y, label, on):
 def type_screen(sel):
     t = Scr()
     header(t, "MASTER CONTROLLER")
-    t.print("SELECT ROBOT", 8, 24, 11, 5)
     for k in range(1, 5):
-        y = 31 + (k - 1) * 17
+        y = 26 + (k - 1) * 19
         s = k == sel
         if s:
-            t.fillRect(6, y - 3, 148, 13, 5)
+            t.fillRect(6, y - 3, 148, 15, 5)
         t.print(("> " if s else "  ") + TYPE_NAMES[k], 12, y, 15 if s else 1, 8)
     footer(t, "UP/DOWN choose  A: next")
     return t
