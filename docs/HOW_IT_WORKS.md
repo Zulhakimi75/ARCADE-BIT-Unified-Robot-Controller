@@ -9,7 +9,7 @@ SELECT ROBOT  --A-->  ROBOT NUMBER  --A-->  DRIVE
 
 | Select robot | Robot number |
 |---|---|
-| ![](images/master-1-select-robot.png) | ![](images/master-2-robot-number.png) |
+| <img src="images/master-1-select-robot.png" alt="" width="230"> | <img src="images/master-2-robot-number.png" alt="" width="230"> |
 
 The controller only starts sending radio messages once you reach the drive screen.
 
@@ -134,7 +134,7 @@ The edge guard still works during the attack. The robot's RGB LEDs turn purple a
 - **A + B** toggles the car's front RGB headlights white / off. The controller shows **LIGHTS ON/OFF**.
 - TINY:BIT's motors are driven over I2C to the car's onboard motor chip, not direct GPIO, so there's no `SWAP_SIDES`/`INVERT_…` setting: if a side runs backwards, swap that motor's two wires at the terminal instead.
 
-![TINY:BIT forward](images/master-12-tinybit-forward.png) ![TINY:BIT obstacle](images/master-13-tinybit-obstacle.png)
+<img src="images/master-12-tinybit-forward.png" alt="TINY:BIT forward" width="230"> <img src="images/master-13-tinybit-obstacle.png" alt="TINY:BIT obstacle" width="230">
 
 ## MOTION:BIT mecanum mixing
 

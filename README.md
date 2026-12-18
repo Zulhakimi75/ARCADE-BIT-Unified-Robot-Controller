@@ -16,7 +16,7 @@ Remote-controlled battle robots built with BBC micro:bit V2 and Cytron boards.
 
 | Pick a robot | Pick its number | Drive |
 |---|---|---|
-| ![Select robot](docs/images/master-1-select-robot.png) | ![Robot number](docs/images/master-2-robot-number.png) | ![SUMO:BIT driving](docs/images/master-3-sumobit-forward.png) |
+| <img src="docs/images/master-1-select-robot.png" alt="Select robot" width="230"> | <img src="docs/images/master-2-robot-number.png" alt="Robot number" width="230"> | <img src="docs/images/master-3-sumobit-forward.png" alt="SUMO:BIT driving" width="230"> |
 
 ## Features
 
@@ -39,15 +39,15 @@ Remote-controlled battle robots built with BBC micro:bit V2 and Cytron boards.
 
 | SUMO:BIT edge guard | SUMO:BIT auto-attack | REKA:BIT claw open, 23 cm |
 |---|---|---|
-| ![Edge](docs/images/master-4-sumobit-edge.png) | ![Attack](docs/images/master-10-sumobit-attack.png) | ![Claw](docs/images/master-5-rekabit-claw-open.png) |
+| <img src="docs/images/master-4-sumobit-edge.png" alt="Edge" width="230"> | <img src="docs/images/master-10-sumobit-attack.png" alt="Attack" width="230"> | <img src="docs/images/master-5-rekabit-claw-open.png" alt="Claw" width="230"> |
 
 | Robot restarted (power dip) | MOTION:BIT strafe | No link, speed 0% |
 |---|---|---|
-| ![Reset](docs/images/master-11-robot-reset.png) | ![Strafe](docs/images/master-6-motionbit-strafe.png) | ![No link](docs/images/master-8-no-link-stopped.png) |
+| <img src="docs/images/master-11-robot-reset.png" alt="Reset" width="230"> | <img src="docs/images/master-6-motionbit-strafe.png" alt="Strafe" width="230"> | <img src="docs/images/master-8-no-link-stopped.png" alt="No link" width="230"> |
 
 | TINY:BIT driving, lights on | TINY:BIT obstacle stop |
 |---|---|
-| ![TINY:BIT forward](docs/images/master-12-tinybit-forward.png) | ![TINY:BIT obstacle](docs/images/master-13-tinybit-obstacle.png) |
+| <img src="docs/images/master-12-tinybit-forward.png" alt="TINY:BIT forward" width="230"> | <img src="docs/images/master-13-tinybit-obstacle.png" alt="TINY:BIT obstacle" width="230"> |
 
 | Wrong robot type on that number |
 |---|
