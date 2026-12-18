@@ -16,7 +16,7 @@
 
 | Problem | Fix |
 |---|---|
-| Screen stays **NO LINK** | Check the robot is switched on and showed its code at boot (for example `R1`). On the controller, pick the **same type and number**. Make sure the robot runs a program from `src/robots/`, not a legacy one |
+| Screen stays **NO LINK** | Check the robot is switched on and showed its code at boot (for example `R1`). On the controller, pick the **same type and number**. Make sure the robot runs one of the `robot_….ts` programs at the top of the repo, not a legacy one |
 | Screen shows **WRONG BOT** | The robot answering on that number is a different type. Press reset on the controller and pick the right type. See [ROBOT_NUMBERS.md](ROBOT_NUMBERS.md) |
 | One controller moves two robots | Two robots of the same type have the same `ROBOT_NUMBER`. Give them different numbers |
 | Link worked, then stopped after re-flashing | The new robot program has a different `ROBOT_NUMBER`, a missing extension (it didn't start; the LEDs don't show its code), or you flashed a legacy program |

@@ -44,4 +44,4 @@ The robot is chosen at start-up. To drive a different one, press the ARCADE:BIT'
 
 ## The old pair groups (42 / 43)
 
-The original REKA:BIT pair programs in `src/legacy/` used radio groups 42 and 43, so they never clash with groups 11–39. They use the old message format, though, so a legacy robot can't be driven by the master controller.
+The original REKA:BIT pair programs in `legacy/` used radio groups 42 and 43, so they never clash with groups 11–39. They use the old message format, though, so a legacy robot can't be driven by the master controller.

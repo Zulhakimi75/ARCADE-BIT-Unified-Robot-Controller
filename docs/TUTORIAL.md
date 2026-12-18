@@ -37,9 +37,9 @@ Diagrams and details are in [HARDWARE_WIRING.md](HARDWARE_WIRING.md).
 
    | Robot | Search | File to paste |
    |---|---|---|
-   | REKA:BIT | `rekabit` | `src/robots/robot_rekabit.ts` |
-   | SUMO:BIT | `sumobit` | `src/robots/robot_sumobit.ts` |
-   | MOTION:BIT | `motionbit` | `src/robots/robot_motionbit.ts` |
+   | REKA:BIT | `rekabit` | `robot_rekabit.ts` |
+   | SUMO:BIT | `sumobit` | `robot_sumobit.ts` |
+   | MOTION:BIT | `motionbit` | `robot_motionbit.ts` |
 
 3. Click the **JavaScript** tab, delete all the code, and paste the whole file.
 4. At the top, set **`ROBOT_NUMBER`** to a number from 1 to 9. Two robots **of the same type** must have different numbers. See [ROBOT_NUMBERS.md](ROBOT_NUMBERS.md).
@@ -80,7 +80,7 @@ Every wheel must roll **forward**. If not, change the settings at the top of the
 2. **Extensions** → search **`radio`** → add the first result (it may be called *radio-broadcast*).
    - If nothing appears: JavaScript view → **Explorer** → `pxt.json` → add `"radio": "*"` under `"dependencies"`.
 3. Optional: **Extensions** → paste `https://github.com/CytronTechnologies/pxt-arcadebit` to add the Cytron ARCADE:BIT extension.
-4. Click **JavaScript**, delete all the code, and paste the whole of **`src/controller/controller_master_arcadebit.ts`**.
+4. Click **JavaScript**, delete all the code, and paste the whole of **`controller_master_arcadebit.ts`**.
 5. The simulator should show the **SELECT ROBOT** menu:
 
    ![Select robot](images/master-1-select-robot.png)
