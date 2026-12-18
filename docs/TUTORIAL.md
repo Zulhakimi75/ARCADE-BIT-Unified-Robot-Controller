@@ -76,12 +76,12 @@ Every wheel must roll **forward**. If not, change the settings at the top of the
 2. Check `CLAW_OPEN` (45°) and `CLAW_CLOSED` (135°) suit your claw. Both must be angles the claw can **really reach**, or the servo stalls and can reset the robot.
 3. No ultrasonic sensor? Set `ULTRASONIC = false`.
 
-## Step 5b (TINY:BIT): ultrasonic obstacle stop
+## Step 5b (TINY:BIT): ultrasonic obstacle stop, claps and the buzzer
 
-TINY:BIT's ultrasonic sensor is built in and already wired (`TRIG = P16`, `ECHO = P15`), so there's nothing to connect. Just check:
+TINY:BIT's ultrasonic sensor, mic and buzzer are built in and already wired (`TRIG = P16`, `ECHO = P15`; mic on `P1`), so there's nothing to connect. Just check:
 
-1. `SAFE_DISTANCE` in `robot_tinybit.ts` (10 cm by default) is how close something has to be before the car brakes its own forward motion.
-2. No ultrasonic sensor fitted? Set `ULTRASONIC = false`.
+1. `SAFE_DISTANCE` in `robot_tinybit.ts` (10 cm by default) is how close something has to be before the car brakes its own forward motion. No ultrasonic sensor fitted? Set `ULTRASONIC = false`.
+2. Try a sharp clap near the car. One clap should toggle the headlights with a confirming beep; two claps close together should brake the car for about 1.5 s with a low double-beep. If claps aren't registering, lower `CLAP_THRESHOLD`; if it reacts to normal background noise, raise it. Don't want claps at all? Set `CLAP_CONTROL = false`.
 
 ## Step 6: Program the controller (MakeCode Arcade + radio)
 
@@ -120,7 +120,7 @@ The same `.hex` works on **every** ARCADE:BIT, so you can copy it to all your co
    - **REKA:BIT:** press **A + B** to open the claw. Hold something about 5 cm in front of the ultrasonic sensor, and the claw should close by itself. Press **A + B** again to open it and let go.
 
      ![Claw](images/master-5-rekabit-claw-open.png)
-   - **TINY:BIT:** drive **▲** forward towards an obstacle - within 10 cm the car should brake itself and the screen should flash **OBSTACLE!**, while **▼** and spinning still work. Press **A + B** to turn the headlights on and off.
+   - **TINY:BIT:** drive **▲** forward towards an obstacle - within 10 cm the car should brake itself and the screen should flash **OBSTACLE!**, while **▼** and spinning still work. Press **A + B**, or clap once, to turn the headlights on and off. Clap twice and the car should brake for about 1.5 s in whatever direction you're driving, with a beep from the car itself (not the controller).
    - **SUMO:BIT:** in the arena, **hold A + B**. The robot turns towards the opponent and charges, and the screen shows **ATTACK!**.
 
      ![Attack](images/master-10-sumobit-attack.png)
@@ -155,3 +155,6 @@ To drive a different robot, press the controller's **reset** button and pick aga
 | `MECANUM` | MOTION:BIT | true | `false` for normal wheels (STRAFE then acts like spin/curve) |
 | `SAFE_DISTANCE` | TINY:BIT | 10 cm | how close something has to be before forward drive is cut |
 | `ULTRASONIC` | TINY:BIT | true | `false` to turn the obstacle stop off entirely |
+| `CLAP_CONTROL` | TINY:BIT | true | `false` to turn claps off entirely |
+| `CLAP_THRESHOLD` | TINY:BIT | 600 | mic level (0-1023) that counts as a clap - tune per room |
+| `CLAP_STOP_MS` | TINY:BIT | 1500 | how long a double-clap brake lasts |
