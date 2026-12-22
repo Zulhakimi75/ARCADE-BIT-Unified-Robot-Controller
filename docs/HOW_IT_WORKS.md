@@ -128,7 +128,8 @@ The edge guard still works during the attack. The robot's RGB LEDs turn purple a
 
 ## TINY:BIT obstacle stop, claps and headlights
 
-- The ultrasonic sensor (fixed to `TRIG = P16`, `ECHO = P15` by the board) is read every 100 ms, and the distance is shown on the controller.
+- The ultrasonic sensor (fixed to `TRIG = P16`, `ECHO = P15` by the board) is read about every 0.1 s, in its own loop, and the distance is shown on the controller. Each reading is **3 pings**, using the same pulse timing as Yahboom's `Ultrasonic_CarV2` block, and the robot keeps the **middle** one. Before each ping, it waits for the ECHO line to go low. A missed echo can leave ECHO high, and pinging then would give a wrong number that repeats. If ECHO stays high for 30 ms, that ping counts as "nothing in range".
+- **Sensor test:** touching the micro:bit's gold logo shows the distance on the LEDs as a bar (full bar = 1 m or more), so you can check the sensor without the controller.
 - While the commanded drive is **FORWARD** or a forward curve, and the distance is at or below `SAFE_DISTANCE` (10 cm), the robot brakes itself and ignores that forward command - **BACK** and the spin/curve moves still work, so you can always back away or turn out of it.
 - The controller shows **OBSTACLE!** under the D-pad while this is active.
 - **A + B** toggles the car's front RGB headlights white / off. The controller shows **LIGHTS ON/OFF**.

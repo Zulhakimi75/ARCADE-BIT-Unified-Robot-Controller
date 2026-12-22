@@ -81,6 +81,7 @@ Every wheel must roll **forward**. If not, change the settings at the top of the
 TINY:BIT's ultrasonic sensor, mic and buzzer are built in and already wired (`TRIG = P16`, `ECHO = P15`; mic on `P1`), so there's nothing to connect. Just check:
 
 1. `SAFE_DISTANCE` in `robot_tinybit.ts` (10 cm by default) is how close something has to be before the car brakes its own forward motion. No ultrasonic sensor fitted? Set `ULTRASONIC = false`.
+   Check the sensor: touch the micro:bit's **gold logo**, and the LEDs show the distance as a bar (full bar = 1 m or more). Move your hand in front of the sensor, and the bar should follow it. Touch the logo again to go back to the normal display.
 2. Try a sharp clap near the car. One clap should toggle the headlights with a confirming beep; two claps close together should brake the car for about 1.5 s with a low double-beep. If claps aren't registering, lower `CLAP_THRESHOLD`; if it reacts to normal background noise, raise it. Don't want claps at all? Set `CLAP_CONTROL = false`.
 
 ## Step 6: Program the controller (MakeCode Arcade + radio)

@@ -44,6 +44,12 @@
 //    blocked / released by the obstacle or clap stop.
 //
 //  WHEEL TEST (wheels off the ground):  A = left side   B = right side
+//
+//  SENSOR TEST: touch the micro:bit's gold logo to show the ultrasonic
+//    distance live on the LEDs as a bar (more lit = further, full = 1 m or
+//    more). Move your hand in front of the sensor: the bar should follow.
+//    Touch the logo again to go back to the normal display. This checks
+//    the sensor on its own, without the controller or radio.
 // =====================================================================
 
 const ROBOT_NUMBER = 1
@@ -58,6 +64,9 @@ const ULTRASONIC = true
 const TRIG_PIN = DigitalPin.P16
 const ECHO_PIN = DigitalPin.P15
 const SAFE_DISTANCE = 10            // cm: forward motion is cut below this
+const PING_GAP_MS = 15              // gap between the 3 pings of one reading (lets echoes die away)
+const READ_EVERY_MS = 60            // a new distance reading this often
+const BAR_FULL_CM = 100             // SENSOR TEST: a full bar means this far or more
 
 // ---- headlights ----
 const LIGHT_CMD = 30000
@@ -85,12 +94,12 @@ radio.setGroup(ROBOT_TYPE * 10 + ROBOT_NUMBER)
 radio.setTransmitPower(7)          // strongest signal
 
 let lastPacket = -100000
-let lastDist = -100000
 let curDrive = -1
 let curSpeed = -1
 let failsafeActive = true
 
 let distCm = NA
+let sensorTest = false
 let obstacleActive = false
 let clapStopUntil = -100000
 
@@ -176,19 +185,55 @@ function setLights(on: boolean) {
     chirp(on ? 1568 : 784, 60)
 }
 
-// ---------- ultrasonic: distance in cm (255 = no echo) ----------
-function readDistance(): number {
+// ---------- ultrasonic: distance in cm (255 = nothing in range) ----------
+// One ping, with the same pulse timing as Yahboom's own Ultrasonic_CarV2 block.
+function pingOnce(): number {
+    // If ECHO is still high from the last ping (the module missed its echo),
+    // wait for it to drop first - pinging now would give a wrong, repeating number.
+    const t0 = control.micros()
+    while (pins.digitalReadPin(ECHO_PIN) == 1) {
+        if (control.micros() - t0 > 30000) return 255          // stuck high: no reading this time
+    }
     pins.setPull(TRIG_PIN, PinPullMode.PullNone)
     pins.digitalWritePin(TRIG_PIN, 0)
-    control.waitMicros(2)
+    control.waitMicros(4)
     pins.digitalWritePin(TRIG_PIN, 1)
     control.waitMicros(10)
     pins.digitalWritePin(TRIG_PIN, 0)
-    const pulse = pins.pulseIn(ECHO_PIN, PulseValue.High, 255 * US_DIV + 20000)
+    const pulse = pins.pulseIn(ECHO_PIN, PulseValue.High, 300 * US_DIV)   // up to about 3 m
+    if (pulse <= 0) return 255                                  // no echo
     const cm = Math.idiv(pulse, US_DIV)
-    if (pulse == 0 || cm < 2) return 255
+    if (cm < 2) return 255
     return Math.min(cm, 254)
 }
+
+// Three pings, keep the middle one, so a single bad echo never reaches the screen.
+function readDistance(): number {
+    const a = pingOnce()
+    basic.pause(PING_GAP_MS)
+    const b = pingOnce()
+    basic.pause(PING_GAP_MS)
+    const c = pingOnce()
+    return Math.max(Math.min(a, b), Math.min(Math.max(a, b), c))
+}
+
+// The sensor runs in its own loop, so its pauses never slow down the
+// failsafe or clap checks in the main loop.
+control.inBackground(function () {
+    while (true) {
+        if (ULTRASONIC) {
+            distCm = readDistance()
+            if (sensorTest) led.plotBarGraph(Math.min(distCm, BAR_FULL_CM), BAR_FULL_CM)
+        }
+        basic.pause(READ_EVERY_MS)
+    }
+})
+
+// SENSOR TEST on / off (gold logo)
+input.onLogoEvent(TouchButtonEvent.Pressed, function () {
+    sensorTest = !sensorTest
+    if (!sensorTest) basic.showIcon(failsafeActive ? IconNames.No : IconNames.SmallSquare, 0)
+})
 
 // ---------- claps: count claps, then act once they stop coming ----------
 function pollClaps(now: number) {
@@ -260,11 +305,6 @@ basic.forever(function () {
         clapStopUntil = -100000
         tank(0, 0)
         basic.showIcon(IconNames.No, 0)
-    }
-
-    if (ULTRASONIC && now - lastDist > 100) {
-        lastDist = now
-        distCm = readDistance()
     }
 
     pollClaps(now)
