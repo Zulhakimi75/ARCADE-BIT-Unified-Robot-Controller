@@ -89,14 +89,14 @@ function apply(drive: number, pct: number) {
     else if (drive == DIAG_BR) drive = BACK_R
 
     if (s == 0 || drive == STOP) { tank(0, 0); basic.showIcon(IconNames.SmallSquare, 0); return }
-    if (drive == FWD) { tank(s, s); images.arrowImage(ArrowNames.North).showImage(0, 0) }
-    else if (drive == BACK) { tank(-s, -s); images.arrowImage(ArrowNames.South).showImage(0, 0) }
-    else if (drive == LEFT) { tank(-s, s); images.arrowImage(ArrowNames.West).showImage(0, 0) }
-    else if (drive == RIGHT) { tank(s, -s); images.arrowImage(ArrowNames.East).showImage(0, 0) }
-    else if (drive == FWD_L) { tank(k, s); images.arrowImage(ArrowNames.NorthWest).showImage(0, 0) }
-    else if (drive == FWD_R) { tank(s, k); images.arrowImage(ArrowNames.NorthEast).showImage(0, 0) }
-    else if (drive == BACK_L) { tank(-k, -s); images.arrowImage(ArrowNames.SouthWest).showImage(0, 0) }
-    else if (drive == BACK_R) { tank(-s, -k); images.arrowImage(ArrowNames.SouthEast).showImage(0, 0) }
+    if (drive == FWD) { tank(s, s); images.arrowImage(ArrowNames.South).showImage(0, 0) }
+    else if (drive == BACK) { tank(-s, -s); images.arrowImage(ArrowNames.North).showImage(0, 0) }
+    else if (drive == LEFT) { tank(-s, s); images.arrowImage(ArrowNames.East).showImage(0, 0) }
+    else if (drive == RIGHT) { tank(s, -s); images.arrowImage(ArrowNames.West).showImage(0, 0) }
+    else if (drive == FWD_L) { tank(k, s); images.arrowImage(ArrowNames.SouthEast).showImage(0, 0) }
+    else if (drive == FWD_R) { tank(s, k); images.arrowImage(ArrowNames.SouthWest).showImage(0, 0) }
+    else if (drive == BACK_L) { tank(-k, -s); images.arrowImage(ArrowNames.NorthEast).showImage(0, 0) }
+    else if (drive == BACK_R) { tank(-s, -k); images.arrowImage(ArrowNames.NorthWest).showImage(0, 0) }
 }
 
 function isForward(drive: number): boolean {

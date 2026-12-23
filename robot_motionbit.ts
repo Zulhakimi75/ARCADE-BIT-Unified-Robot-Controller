@@ -99,20 +99,20 @@ function apply(drive: number, pct: number) {
         else if (drive == DIAG_BR) drive = BACK_R
     }
     if (s == 0 || drive == STOP || drive > DIAG_BR) { wheels(0, 0, 0, 0); basic.showIcon(IconNames.SmallSquare, 0); return }
-    if (drive == FWD) { tank(s, s); images.arrowImage(ArrowNames.North).showImage(0, 0) }
-    else if (drive == BACK) { tank(-s, -s); images.arrowImage(ArrowNames.South).showImage(0, 0) }
+    if (drive == FWD) { tank(s, s); images.arrowImage(ArrowNames.South).showImage(0, 0) }
+    else if (drive == BACK) { tank(-s, -s); images.arrowImage(ArrowNames.North).showImage(0, 0) }
     else if (drive == LEFT) { tank(-s, s); basic.showString("L", 0) }
     else if (drive == RIGHT) { tank(s, -s); basic.showString("R", 0) }
-    else if (drive == FWD_L) { tank(k, s); images.arrowImage(ArrowNames.NorthWest).showImage(0, 0) }
-    else if (drive == FWD_R) { tank(s, k); images.arrowImage(ArrowNames.NorthEast).showImage(0, 0) }
-    else if (drive == BACK_L) { tank(-k, -s); images.arrowImage(ArrowNames.SouthWest).showImage(0, 0) }
-    else if (drive == BACK_R) { tank(-s, -k); images.arrowImage(ArrowNames.SouthEast).showImage(0, 0) }
-    else if (drive == SLIDE_L) { mecanum(-1, 0, 0, s); images.arrowImage(ArrowNames.West).showImage(0, 0) }
-    else if (drive == SLIDE_R) { mecanum(1, 0, 0, s); images.arrowImage(ArrowNames.East).showImage(0, 0) }
-    else if (drive == DIAG_FL) { mecanum(-1, 1, 0, s); images.arrowImage(ArrowNames.NorthWest).showImage(0, 0) }
-    else if (drive == DIAG_FR) { mecanum(1, 1, 0, s); images.arrowImage(ArrowNames.NorthEast).showImage(0, 0) }
-    else if (drive == DIAG_BL) { mecanum(-1, -1, 0, s); images.arrowImage(ArrowNames.SouthWest).showImage(0, 0) }
-    else if (drive == DIAG_BR) { mecanum(1, -1, 0, s); images.arrowImage(ArrowNames.SouthEast).showImage(0, 0) }
+    else if (drive == FWD_L) { tank(k, s); images.arrowImage(ArrowNames.SouthEast).showImage(0, 0) }
+    else if (drive == FWD_R) { tank(s, k); images.arrowImage(ArrowNames.SouthWest).showImage(0, 0) }
+    else if (drive == BACK_L) { tank(-k, -s); images.arrowImage(ArrowNames.NorthEast).showImage(0, 0) }
+    else if (drive == BACK_R) { tank(-s, -k); images.arrowImage(ArrowNames.NorthWest).showImage(0, 0) }
+    else if (drive == SLIDE_L) { mecanum(-1, 0, 0, s); images.arrowImage(ArrowNames.East).showImage(0, 0) }
+    else if (drive == SLIDE_R) { mecanum(1, 0, 0, s); images.arrowImage(ArrowNames.West).showImage(0, 0) }
+    else if (drive == DIAG_FL) { mecanum(-1, 1, 0, s); images.arrowImage(ArrowNames.SouthEast).showImage(0, 0) }
+    else if (drive == DIAG_FR) { mecanum(1, 1, 0, s); images.arrowImage(ArrowNames.SouthWest).showImage(0, 0) }
+    else if (drive == DIAG_BL) { mecanum(-1, -1, 0, s); images.arrowImage(ArrowNames.NorthEast).showImage(0, 0) }
+    else if (drive == DIAG_BR) { mecanum(1, -1, 0, s); images.arrowImage(ArrowNames.NorthWest).showImage(0, 0) }
 }
 
 // ---------- status reply ----------
